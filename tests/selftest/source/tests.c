@@ -32,6 +32,7 @@ static void default_config(osk_config *cfg)
 	cfg->dictionary = NULL;
 	cfg->dictionaries = NULL;
 	cfg->dictionary_count = 0;
+	cfg->flags |= OSK_FLAG_NO_DICTIONARY;
 }
 
 static void on_event(osk_keyboard *osk, osk_event ev, void *user)
@@ -154,7 +155,7 @@ static void sound_tests(void)
 	step(osk, OSK_BTN_SHIFT, 0);
 	step(osk, OSK_BTN_ALT, 0);
 	step(osk, OSK_BTN_ALT, 0);
-	want[0] = S(SHIFT_ON); want[1] = S(SHIFT_OFF); want[2] = S(MORE); want[3] = S(BACK); want[4] = 0;
+	want[0] = S(KEYTOP); want[1] = S(KEYTOP); want[2] = S(MORE); want[3] = S(BACK); want[4] = 0;
 	check(heard(want), "sound shift, more");
 	step(osk, OSK_BTN_RIGHT, 0);
 	click(osk, 352, 424);				/* numpad tab */
@@ -567,7 +568,7 @@ static void language_select_tests(void)
 
 	click(osk, 133, 370);				/* prediction key: opens the window */
 	check(OSK_GetPrediction(osk), "window leaves prediction on");
-	click(osk, 320, 262);				/* German */
+	click(osk, 320, 303);				/* German */
 	check(OSK_GetPrediction(osk), "german chosen");
 	OSK_SetText(osk, "uber");
 	step(osk, 0, 0);
@@ -579,11 +580,11 @@ static void language_select_tests(void)
 	}
 
 	click(osk, 133, 370);
-	click(osk, 320, 262);				/* German again: prediction off */
+	click(osk, 320, 303);				/* German again: prediction off */
 	check(!OSK_GetPrediction(osk), "current language turns prediction off");
 
 	click(osk, 133, 370);
-	click(osk, 499, 262);				/* French */
+	click(osk, 499, 303);				/* French */
 	check(OSK_GetPrediction(osk), "french turns prediction on");
 
 	click(osk, 133, 370);
@@ -681,16 +682,28 @@ void run_tests(void)
 	step(osk, OSK_BTN_SELECT, 0);			/* 'W', shift released */
 	step(osk, OSK_BTN_SELECT, 0);			/* 'w' */
 	check(!strcmp(OSK_GetText(osk), "qwWw"), "navigate + shift");
-	step(osk, OSK_BTN_ALT, 0);
-	step(osk, OSK_BTN_UP, 0);			/* row 0, column 1 */
-	step(osk, OSK_BTN_SELECT, 0);
-	check(!strcmp(OSK_GetText(osk), "qwWw\xC3\xA1"), "more page");
-	step(osk, OSK_BTN_LEFT, 0);
-	step(osk, OSK_BTN_LEFT, 0);			/* wraps to Delete at the end of row 0 */
-	step(osk, OSK_BTN_SELECT, 0);
-	check(!strcmp(OSK_GetText(osk), "qwWw"), "wrap onto delete");
-	click(osk, 131, 225);				/* second key of row 1 */
-	check(!strcmp(OSK_GetText(osk), "qwWw\xE2\x82\xAC"), "euro");
+	step(osk, OSK_BTN_ALT, 0);			/* More opens the symbol window */
+	step(osk, OSK_BTN_SELECT, 0);			/* its first symbol, the window stays open */
+	check(!strcmp(OSK_GetText(osk), "qwWw."), "more opens the symbol window");
+	step(osk, OSK_BTN_ALT, 0);			/* ...and closes it again */
+	click(osk, 153, 260);
+	check(!strcmp(OSK_GetText(osk), "qwWw.a"), "letters again after the window");
+
+	/* a config that names no dictionary gets the console's, unless told not to */
+	{
+		osk_config bare;
+		osk_keyboard *o;
+
+		memset(&bare, 0, sizeof(bare));
+		bare.max_chars = 8;
+		o = OSK_Create(&bare);
+		check(OSK_GetPrediction(o), "bare config: prediction on by default");
+		OSK_Destroy(o);
+		bare.flags = OSK_FLAG_NO_DICTIONARY;
+		o = OSK_Create(&bare);
+		check(!OSK_GetPrediction(o), "no dictionary flag");
+		OSK_Destroy(o);
+	}
 
 	/* --- auto repeat: 1 press + repeats after the delay --- */
 	OSK_SetText(osk, "abcdefgh");
@@ -700,7 +713,6 @@ void run_tests(void)
 	check(OSK_GetLength(osk) == 4, "backspace repeat");
 
 	/* --- pointer: the 'a' key is centered at design (153, 260) --- */
-	step(osk, OSK_BTN_ALT, 0);			/* back to the letter page */
 	OSK_SetText(osk, "");
 	click(osk, 153, 260);
 	check(!strcmp(OSK_GetText(osk), "a"), "pointer 4:3");

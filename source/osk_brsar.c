@@ -54,6 +54,7 @@ static const struct {
 	[OSK_SOUND_OPEN]	= { "WIPL_SE_SK_OPEN", 0 },
 	[OSK_SOUND_OK]		= { "WIPL_SE_SK_DECIDE_CLOSE", 0 },
 	[OSK_SOUND_CANCEL]	= { "WIPL_SE_SK_CANCEL_CLOSE", 0 },
+	[OSK_SOUND_KEYTOP]	= { "WIPL_SE_SK_SWITCHING_02", 0 },
 };
 
 static const u8 *arc;

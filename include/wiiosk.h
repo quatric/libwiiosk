@@ -75,7 +75,9 @@ enum {
 	OSK_FLAG_NO_ENTER	= 1 << 8,	/* hide the Enter key */
 	OSK_FLAG_LOCK_LAYOUT	= 1 << 9,	/* hide the QWERTY / cellphone tabs */
 	OSK_FLAG_PREDICT_OFF	= 1 << 10,	/* start with word prediction switched off */
-	OSK_FLAG_FORCE_4_3	= 1 << 11	/* Wii: do not follow the console's widescreen setting */
+	OSK_FLAG_FORCE_4_3	= 1 << 11,	/* Wii: do not follow the console's widescreen setting */
+	OSK_FLAG_NO_DICTIONARY	= 1 << 12	/* no word prediction, even when the config names no
+						   dictionary (the default is the console's dictionaries) */
 };
 
 /* Word list for predictive text: an eZiText static dictionary (.zsd) and
@@ -145,8 +147,8 @@ typedef enum {
 	OSK_SOUND_CARET_FIX,	/* caret placed with the pointer */
 	OSK_SOUND_CANDIDATE,	/* a suggested word was chosen */
 	OSK_SOUND_SCROLL,	/* candidate bar or text box scrolled */
-	OSK_SOUND_SHIFT_ON,	/* Shift or Caps latched, keypad input mode changed */
-	OSK_SOUND_SHIFT_OFF,
+	OSK_SOUND_SHIFT_ON,	/* the keypad switched to capitals (automatically, at the start of a sentence) */
+	OSK_SOUND_SHIFT_OFF,	/* ... and back to small letters */
 	OSK_SOUND_MORE,		/* More page or symbol window opened */
 	OSK_SOUND_BACK,		/* back from them, symbol page turned */
 	OSK_SOUND_PREDICT_ON,
@@ -156,6 +158,7 @@ typedef enum {
 	OSK_SOUND_OPEN,		/* keyboard created */
 	OSK_SOUND_OK,		/* text accepted */
 	OSK_SOUND_CANCEL,
+	OSK_SOUND_KEYTOP,	/* since 2.5: Shift, Caps or More changed the key tops, keypad input mode changed */
 	OSK_SOUND_COUNT
 } osk_sound;
 
@@ -237,14 +240,14 @@ enum {
 	OSK_BTN_CARET_RIGHT	= 1 << 8,
 	OSK_BTN_CARET_HOME	= 1 << 9,
 	OSK_BTN_CARET_END	= 1 << 10,
-	OSK_BTN_SHIFT		= 1 << 11,	/* keypad: next letter mode */
+	OSK_BTN_SHIFT		= 1 << 11,	/* Shift on the letters, next letter mode on the keypad (B) */
 	OSK_BTN_ALT		= 1 << 12,	/* toggle the "More" page / symbol window */
 	OSK_BTN_SPACE		= 1 << 13,
 	OSK_BTN_CONFIRM		= 1 << 14,
 	OSK_BTN_CANCEL		= 1 << 15,
 	/* Since 2.3: the B button. With a cellphone keypad key in focus it
 	   steps back through the key's characters and BACKSPACE is ignored;
-	   OSK_ReadInput() sends it together with BACKSPACE. */
+	   OSK_ReadInput() sends it together with SHIFT. */
 	OSK_BTN_REVERSE		= 1 << 16
 };
 

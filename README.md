@@ -301,11 +301,11 @@ loop; build it with `make -C example/input_wii LIBINPUT_WII=/path/to/libinput-wi
 |---------------|------------|---------|---------------|---------------|
 | Press key     | A (point or D-pad) | A | A          | (type)        |
 | Move focus    | D-pad      | D-pad   | D-pad / stick |               |
-| Erase         | B          | B       | B             | Backspace / Delete |
-| Keypad: previous letter | B | B     | B             |               |
+| Erase         | − (or the on-screen key) | − | Y        | Backspace / Delete |
+| Keypad: previous letter | B (on a keypad key) | B | B |               |
 | Move caret    | 1 / 2      | L / R   | L / R         | ← → Home End  |
-| Shift / keypad mode | −    | −       | Y             | (keyboard's own) |
-| More page / symbols |      | Y       | Z             |               |
+| Shift / keypad mode | B    | B       | B             | (keyboard's own) |
+| More / symbols |         | Y       | Z             |               |
 | Space         |            | X       | X             | Space         |
 | OK            | +          | +       | Start         | Enter (line break with `OSK_FLAG_MULTILINE`) |
 | Cancel        | HOME       | HOME    | (Quit button) | Esc           |
@@ -318,7 +318,7 @@ at the right of the text box move the caret a line up or down.
 The toolbar's second tab (or `OSK_LAYOUT_NUMPAD`) shows the keypad of the system keyboard. Press a
 key repeatedly to step through its letters; the pending letter is drawn red and is confirmed by
 another key, by moving away, or after 1.5 seconds (90 frames). B steps back to the previous letter
-of the pending key instead of erasing (the input sends `OSK_BTN_BACKSPACE | OSK_BTN_REVERSE`).
+of the pending key instead of switching the letter mode (the input sends `OSK_BTN_SHIFT | OSK_BTN_REVERSE`).
 The 0 key gives a space, then 0. The tags at the left switch between Abc (a capital at the start
 of a sentence), abc, ABC and 123; Shift steps through the letter modes. The `More` / `€éα` key
 opens the symbol window: ← / → turn its ten pages, choosing a symbol types it and leaves the window
@@ -386,8 +386,8 @@ after.
 
 - The second toolbar tab is the cellphone keypad instead of the numpad, and `OSK_LAYOUT_NUMPAD`
   opens it in 123 mode. Use `OSK_FLAG_LOCK_LAYOUT` for the old digits-only pad.
-- Custom input code that wants B to step back through keypad letters should add
-  `OSK_BTN_REVERSE` to `OSK_BTN_BACKSPACE`; without it B erases as before.
+- B is Shift now (as on the system keyboard) and − erases. Custom input code that wants B to step
+  back through keypad letters should send `OSK_BTN_REVERSE` together with `OSK_BTN_SHIFT`.
 
 ## Upgrading from 1.x
 

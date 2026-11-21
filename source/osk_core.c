@@ -330,12 +330,16 @@ static bool sentence_start(const osk_keyboard *osk)
    is confirmed elsewhere, small letters */
 static void phone_case(osk_keyboard *osk, bool confirmed)
 {
+	bool was = osk->phone_upper;
+
 	if (osk->mode != PHONE_ABC)
 		return;
 	if (sentence_start(osk))
 		osk->phone_upper = true;
 	else if (confirmed)
 		osk->phone_upper = false;
+	if (osk->phone && was != osk->phone_upper)
+		sound(osk, osk->phone_upper ? OSK_SOUND_SHIFT_ON : OSK_SOUND_SHIFT_OFF);
 }
 
 /* confirm the pending multi-tap letter or the T9 word */
@@ -483,7 +487,7 @@ static void set_mode(osk_keyboard *osk, phone_mode mode)
 		return;
 	osk->mode = mode;
 	osk->phone_upper = true;
-	sound(osk, OSK_SOUND_SHIFT_ON);
+	sound(osk, OSK_SOUND_KEYTOP);
 }
 
 static int find_kind(const osk_keyboard *osk, key_kind kind);
@@ -819,13 +823,7 @@ static void choose_language(osk_keyboard *osk, unsigned i)
 static void toggle_shift(osk_keyboard *osk, bool *latch)
 {
 	*latch = !*latch;
-	sound(osk, *latch ? OSK_SOUND_SHIFT_ON : OSK_SOUND_SHIFT_OFF);
-}
-
-static void toggle_more(osk_keyboard *osk)
-{
-	osk->alt = !osk->alt;
-	sound(osk, osk->alt ? OSK_SOUND_MORE : OSK_SOUND_BACK);
+	sound(osk, OSK_SOUND_KEYTOP);
 }
 
 static void move_caret(osk_keyboard *osk, unsigned to)
@@ -888,7 +886,7 @@ static void press_key(osk_keyboard *osk, int idx, bool repeat)
 		toggle_shift(osk, &osk->caps);
 		break;
 	case KEY_ALT:
-		toggle_more(osk);
+		open_symbols(osk, true);
 		break;
 	case KEY_OK:
 		confirm(osk);
@@ -1048,16 +1046,20 @@ osk_keyboard *OSK_Create(const osk_config *cfg)
 	osk->symbol_slide = OSK_SYMBOL_SLIDE_FRAMES;
 	osk->letters = osk->phone ? OSK_LAYOUT_QWERTY : cfg->layout;
 	osk->dict_index = -1;
+	if (!(cfg->flags & (OSK_FLAG_PASSWORD | OSK_FLAG_NO_DICTIONARY)) && !osk->numvar &&
+	    !cfg->dictionary && !cfg->dictionaries)
+		/* nothing asked for: the console's own dictionaries, like the system keyboard */
+		osk->cfg.dictionaries = OSK_SystemDictionaries(&osk->cfg.dictionary_count);
 	if (!(cfg->flags & OSK_FLAG_PASSWORD)) {
-		const osk_dictionary *d = cfg->dictionary;
+		const osk_dictionary *d = osk->cfg.dictionary;
 		unsigned i;
 
-		if (!cfg->dictionaries)
+		if (!osk->cfg.dictionaries)
 			osk->cfg.dictionary_count = 0;
 		if (!d && osk->cfg.dictionary_count)
-			d = cfg->dictionaries[0];
+			d = osk->cfg.dictionaries[0];
 		for (i = 0; d && i < osk->cfg.dictionary_count; i++)
-			if (cfg->dictionaries[i] == d)
+			if (osk->cfg.dictionaries[i] == d)
 				osk->dict_index = i;
 		if (d)
 			osk_dict_parse(&osk->dict, d);
@@ -1225,10 +1227,10 @@ osk_status OSK_Update(osk_keyboard *osk, const osk_input *in)
 	}
 
 	/* B on a keypad key steps back through its characters instead of
-	   erasing */
+	   switching the letter mode */
 	if (((in->down | in->held) & OSK_BTN_REVERSE) && focus_is(osk, KEY_PHONE) &&
 	    !osk_t9_active(osk)) {
-		fire &= ~OSK_BTN_BACKSPACE;
+		fire &= ~(OSK_BTN_BACKSPACE | OSK_BTN_SHIFT);
 		if (in->down & OSK_BTN_REVERSE) {
 			osk->keys[osk->focus].push = 0;
 			phone_tap(osk, osk->keys[osk->focus].arg, true);
@@ -1268,10 +1270,7 @@ osk_status OSK_Update(osk_keyboard *osk, const osk_input *in)
 			next_letter_mode(osk);
 	}
 	if ((fire & OSK_BTN_ALT) && !osk->numeric) {
-		if (osk->phone || osk->symbols)
-			open_window(osk, !osk->symbols, osk->langsel);
-		else
-			toggle_more(osk);
+		open_window(osk, !osk->symbols, osk->langsel);
 	}
 	if (fire & OSK_BTN_SPACE)	insert_char(osk, ' ');
 	if (fire & OSK_BTN_UP)		move_focus(osk, 0, -1);

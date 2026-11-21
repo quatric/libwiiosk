@@ -505,7 +505,7 @@ static void build_langs(osk_keyboard *osk)
 	for (i = 0; i < n; i++) {
 		unsigned row = i / 3, cols = n - row * 3 < 3 ? n - row * 3 : 3;
 		float x = 320 + (i % 3 - (cols - 1) / 2.0f) * 179;
-		float y = rows == 1 ? 261.7f : rows == 2 ? 216 + row * 97.0f : 190 + row * 73.0f;
+		float y = rows == 1 ? 303.5f : rows == 2 ? 216 + row * 97.0f : 190 + row * 73.0f;
 		osk_key *k = add_key(osk, KEY_LANG, LOOK_SYMBOL, x, y, 160, bh, 160, bh);
 
 		if (k)
@@ -648,10 +648,10 @@ const char *osk_key_label(const osk_keyboard *osk, const osk_key *k)
 	case KEY_SHIFT:		return "Shift";
 	case KEY_CAPS:		return "Caps";
 	case KEY_SPACE:		return lis(osk, LIS_SPACE);
-	case KEY_ALT:		return lis(osk, osk->alt ? LIS_BACK : LIS_MORE);
+	case KEY_ALT:		return lis(osk, LIS_MORE);
 	case KEY_OK:		return lis(osk, LIS_OK);
 	case KEY_CANCEL:	return lis(osk, LIS_QUIT);
-	case KEY_PREDICT:	return osk->phone ? osk_dict_short_name(osk->dict.name) : osk->dict.name;
+	case KEY_PREDICT:	return osk_dict_short_name(osk->dict.name);
 	case KEY_LANG: {
 		const char *name = osk->cfg.dictionaries[k->arg]->name;
 
