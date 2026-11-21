@@ -351,7 +351,9 @@ digits, `-`, `.` and `,` only, without tags or symbols.
   have an effect; `wiiosk.h` lists them.
 - Flags:
   - `OSK_FLAG_PASSWORD`: show `*` for every character
-  - `OSK_FLAG_WIDESCREEN`
+  - `OSK_FLAG_WIDESCREEN`: 16:9 output. On the Wii it is set automatically when the console is
+    set to widescreen
+  - `OSK_FLAG_FORCE_4_3`: Wii only, ignore the console's widescreen setting
   - `OSK_FLAG_NO_CANCEL`: hide Quit
   - `OSK_FLAG_REQUIRE_TEXT`: OK is refused while the text is empty
   - `OSK_FLAG_NO_POINTER`

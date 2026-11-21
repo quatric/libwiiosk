@@ -307,12 +307,12 @@ static s16 *render_sequence(const char *name, u32 sound_volume, unsigned *out_n)
 {
 	const char *err = NULL;
 	oskseq_t *sq = oskseq_open(mem_read, NULL, arc_size, name, &err);
-	s16 *stereo, *mono;
+	s16 *stereo, *mono, *fit;
 	unsigned frames = 0, cap = RATE * MAX_SECONDS, i;
 
 	if (!sq)
 		return NULL;
-	stereo = malloc((size_t)cap * 4);
+	stereo = malloc(2048 * 4);
 	mono = malloc((size_t)cap * sizeof(s16));
 	if (!stereo || !mono) {
 		free(stereo);
@@ -320,24 +320,25 @@ static s16 *render_sequence(const char *name, u32 sound_volume, unsigned *out_n)
 		oskseq_close(sq);
 		return NULL;
 	}
+	/* mixed down to mono a block at a time, so only the mono result is large */
 	while (frames < cap) {
 		u32 want = cap - frames > 2048 ? 2048 : cap - frames, got;
 
-		got = oskseq_render(sq, stereo + (size_t)frames * 2, want);
+		got = oskseq_render(sq, stereo, want);
+		for (i = 0; i < got; i++) {
+			int v = ((int)stereo[i * 2] + stereo[i * 2 + 1]) / 2;
+
+			mono[frames + i] = (s16)(v * (int)sound_volume / 127);
+		}
 		frames += got;
 		if (got < want)
 			break;
 	}
 	oskseq_close(sq);
-	for (i = 0; i < frames; i++) {
-		int v = ((int)stereo[i * 2] + stereo[i * 2 + 1]) / 2;
-
-		v = v * (int)sound_volume / 127;
-		mono[i] = (s16)v;
-	}
 	free(stereo);
+	fit = realloc(mono, (frames ? frames : 1) * sizeof(s16));
 	*out_n = frames;
-	return mono;
+	return fit ? fit : mono;
 }
 
 /* trim silence at both ends and fade the end, like tools/mksound.py */
@@ -432,6 +433,8 @@ static bool render_all(const u8 *b, size_t size)
 			rendered[s][k] = 0;
 		rendered_n[s] = n;
 		ok++;
+		free(raw[s]);
+		raw[s] = NULL;
 	}
 	for (s = 0; s < OSK_SOUND_COUNT; s++)
 		free(raw[s]);
@@ -442,17 +445,19 @@ static bool render_all(const u8 *b, size_t size)
 
 bool osk_sound_load(osk_sound sound, osk_sound_data *out)
 {
-	static bool tried;
+	static bool done;
+	static int attempts;
 
 	if ((unsigned)sound >= OSK_SOUND_COUNT || !out)
 		return false;
-	if (!tried) {
+	if (!done && attempts < 4) {
+		/* a failed attempt (out of memory) is tried again later, not remembered as silence */
 		u32 size;
 		u8 *b = osk_unpack(osk_sound_packed, osk_sound_packed_size, &size);
 
-		tried = true;
+		attempts++;
 		if (b) {
-			render_all(b, size);
+			done = render_all(b, size);
 			free(b);
 		}
 	}

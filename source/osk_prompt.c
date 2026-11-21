@@ -54,8 +54,6 @@ osk_status OSK_Prompt(const osk_config *cfg, GXRModeObj *rmode, void *xfb,
 		c = *cfg;
 	else
 		OSK_DefaultConfig(&c);
-	if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
-		c.flags |= OSK_FLAG_WIDESCREEN;
 	c.screen_width = rmode->fbWidth;
 	c.screen_height = rmode->efbHeight;
 

@@ -7,6 +7,11 @@ osk_core.c -- keyboard state, text editing and input handling
 
 #include "osk_internal.h"
 
+#if defined(GEKKO) && !defined(__WIIU__)
+#include <ogc/conf.h>
+#define WII_CONSOLE 1
+#endif
+
 static const osk_theme default_theme = {
 	.overlay		= 0x00000000,
 	.panel			= 0xFFFFFFFF,
@@ -1002,6 +1007,14 @@ osk_keyboard *OSK_Create(const osk_config *cfg)
 		return NULL;
 
 	osk->cfg = *cfg;
+#ifdef WII_CONSOLE
+	/* follow the console's aspect ratio setting without the app having to ask */
+	if (!(osk->cfg.flags & OSK_FLAG_FORCE_4_3)) {
+		CONF_Init();
+		if (CONF_GetAspectRatio() == CONF_ASPECT_16_9)
+			osk->cfg.flags |= OSK_FLAG_WIDESCREEN;
+	}
+#endif
 	osk->theme = cfg->theme ? *cfg->theme : default_theme;
 	osk->max_chars = cfg->max_chars && cfg->max_chars <= OSK_MAX_CHARS ? cfg->max_chars : OSK_MAX_CHARS;
 	if (!osk->cfg.screen_width)
@@ -1012,7 +1025,7 @@ osk_keyboard *OSK_Create(const osk_config *cfg)
 	/* The virtual canvas is always 480 lines tall and as wide as needed for
 	   square pixels on the display; the design area is centered in it. */
 	osk->vh = OSK_DESIGN_H;
-	osk->vw = (cfg->flags & OSK_FLAG_WIDESCREEN) ? OSK_DESIGN_W * 4.0f / 3.0f : OSK_DESIGN_W;
+	osk->vw = (osk->cfg.flags & OSK_FLAG_WIDESCREEN) ? OSK_DESIGN_W * 4.0f / 3.0f : OSK_DESIGN_W;
 	osk->ox = (osk->vw - OSK_DESIGN_W) / 2;
 	osk->oy = 0;
 

@@ -63,7 +63,9 @@ typedef enum {
 
 enum {
 	OSK_FLAG_PASSWORD	= 1 << 0,	/* show '*' instead of the text */
-	OSK_FLAG_WIDESCREEN	= 1 << 1,	/* 16:9 output, compensate horizontal stretch */
+	OSK_FLAG_WIDESCREEN	= 1 << 1,	/* 16:9 output, compensate horizontal stretch. On the
+						   Wii this is switched on by itself when the console is
+						   set to widescreen (unless OSK_FLAG_FORCE_4_3) */
 	OSK_FLAG_NO_CANCEL	= 1 << 2,	/* hide Quit, ignore cancel buttons */
 	OSK_FLAG_REQUIRE_TEXT	= 1 << 3,	/* OK is rejected while the text is empty */
 	OSK_FLAG_NO_HINTS	= 1 << 4,	/* no effect since 2.0 (there is no help line) */
@@ -72,7 +74,8 @@ enum {
 	OSK_FLAG_MULTILINE	= 1 << 7,	/* Enter inserts a line break instead of confirming */
 	OSK_FLAG_NO_ENTER	= 1 << 8,	/* hide the Enter key */
 	OSK_FLAG_LOCK_LAYOUT	= 1 << 9,	/* hide the QWERTY / cellphone tabs */
-	OSK_FLAG_PREDICT_OFF	= 1 << 10	/* start with word prediction switched off */
+	OSK_FLAG_PREDICT_OFF	= 1 << 10,	/* start with word prediction switched off */
+	OSK_FLAG_FORCE_4_3	= 1 << 11	/* Wii: do not follow the console's widescreen setting */
 };
 
 /* Word list for predictive text: an eZiText static dictionary (.zsd) and
