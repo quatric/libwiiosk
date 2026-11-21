@@ -150,6 +150,13 @@ int main(int argc, char **argv)
 			osk = OSK_Create(&cfg);
 			if (!osk)
 				break;
+			if (demos[demo].layout != OSK_LAYOUT_NUMPAD && demos[demo].layout < OSK_LAYOUT_NUMERIC) {
+				/* shown while the box is empty: what dictionary the keyboard found */
+				const char *dn = OSK_GetDictionaryName(osk);
+
+				snprintf(title + strlen(title), sizeof(title) - strlen(title), " [dictionary: %s, lang %d]",
+					 dn ? dn : "none", (int)OSK_SystemLanguage());
+			}
 		}
 
 		WPAD_ScanPads();

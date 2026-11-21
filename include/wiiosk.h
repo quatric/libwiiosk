@@ -378,6 +378,8 @@ void OSK_FreeDictionaries(void);
 
 /* Prediction state, toggled by the prediction key. */
 void OSK_SetPrediction(osk_keyboard *osk, bool on);
+/* Since 2.5. The name of the dictionary in use ("English"), NULL if the keyboard has none. */
+const char *OSK_GetDictionaryName(const osk_keyboard *osk);
 bool OSK_GetPrediction(const osk_keyboard *osk);
 /* Suggestions for the word before the caret, best first. */
 unsigned OSK_GetCandidateCount(const osk_keyboard *osk);

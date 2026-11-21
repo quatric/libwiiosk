@@ -123,8 +123,12 @@ static osk_key *add_key(osk_keyboard *osk, key_kind kind, key_look look,
 	memset(k, 0, sizeof(*k));
 	k->kind = kind;
 	k->look = look;
-	if (osk->spread)
+	if (osk->spread) {
+		/* 16:9: positions spread and the keys themselves stretch, as the system keyboard's do */
 		cx = osk_wx(osk, cx);
+		w *= osk->wx;
+		hw *= osk->wx;
+	}
 	k->cx = cx;
 	k->cy = cy;
 	k->w = w;

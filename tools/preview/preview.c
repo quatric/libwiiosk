@@ -228,6 +228,14 @@ int main(int argc, char **argv)
 	shoot(osk, "wide");
 	OSK_Destroy(osk);
 
+	/* widescreen with word prediction */
+	dictionary = &osk_dict_en_us;
+	osk = make(OSK_LAYOUT_QWERTY, OSK_FLAG_WIDESCREEN, NULL, "Hello th");
+	frames(osk, 11, 0);
+	shoot(osk, "wide_predict");
+	OSK_Destroy(osk);
+	dictionary = NULL;
+
 	/* word prediction: candidates for "th", the second one focused */
 	dictionary = &osk_dict_en_us;
 	osk = make(OSK_LAYOUT_QWERTY, 0, NULL, "Hello th");

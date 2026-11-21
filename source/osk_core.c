@@ -1303,6 +1303,11 @@ void OSK_SetPrediction(osk_keyboard *osk, bool on)
 		toggle_prediction(osk);
 }
 
+const char *OSK_GetDictionaryName(const osk_keyboard *osk)
+{
+	return osk->dict.ok ? osk->dict.name : NULL;
+}
+
 bool OSK_GetPrediction(const osk_keyboard *osk)
 {
 	return osk->dict.ok && osk->predict;
