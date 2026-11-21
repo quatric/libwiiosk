@@ -740,7 +740,8 @@ void run_tests(void)
 	cfg.flags = OSK_FLAG_WIDESCREEN;
 	osk = OSK_Create(&cfg);
 	{
-		float sx = (153 + (640 * 4.0f / 3.0f - 640) / 2) * 640 / (640 * 4.0f / 3.0f);
+		/* the keys spread about the center by 4/3, then the 640 wide design area sits centered */
+		float sx = (320 + (153 - 320) * 4.0f / 3.0f + (640 * 4.0f / 3.0f - 640) / 2) * 640 / (640 * 4.0f / 3.0f);
 		point(osk, sx, 260, 0);
 		point(osk, sx, 260, OSK_BTN_SELECT);
 	}

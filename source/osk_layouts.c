@@ -123,6 +123,8 @@ static osk_key *add_key(osk_keyboard *osk, key_kind kind, key_look look,
 	memset(k, 0, sizeof(*k));
 	k->kind = kind;
 	k->look = look;
+	if (osk->spread)
+		cx = osk_wx(osk, cx);
 	k->cx = cx;
 	k->cy = cy;
 	k->w = w;
@@ -516,6 +518,7 @@ static void build_langs(osk_keyboard *osk)
 void osk_build_keys(osk_keyboard *osk)
 {
 	osk->nkeys = 0;
+	osk->spread = false;
 	if (osk->langsel) {
 		build_langs(osk);
 		osk->nbase = osk->nkeys;
@@ -526,6 +529,7 @@ void osk_build_keys(osk_keyboard *osk)
 		osk->nbase = osk->nkeys;
 		return;
 	}
+	osk->spread = true;
 	if (osk->phone) {
 		build_phone(osk);
 	} else {
@@ -559,30 +563,32 @@ void osk_build_keys(osk_keyboard *osk)
 const osk_font_size osk_cand_font = { 23.4f, 24.3f, 0 };
 
 /* text width, squeezed to fit the bar */
-float osk_cand_width(const osk_candidate *c)
+float osk_cand_width(const osk_keyboard *osk, const osk_candidate *c)
 {
-	float w = osk_text_width(c->cp, c->len, &osk_cand_font);
-	return w < OSK_BAR_X1 - OSK_BAR_X0 ? w : OSK_BAR_X1 - OSK_BAR_X0;
+	float w = osk_text_width(c->cp, c->len, &osk_cand_font), max = OSK_BAR_X1(osk) - OSK_BAR_X0(osk);
+
+	return w < max ? w : max;
 }
 
 /* the scroll arrows, then the candidates of the page starting at
    cand_first that fit */
 void osk_build_bar(osk_keyboard *osk)
 {
-	float x = OSK_BAR_X0;
+	float x = OSK_BAR_X0(osk);
 	unsigned i;
 
+	osk->spread = false;		/* the positions below are spread already */
 	osk->nkeys = osk->nbase;
 	osk->cand_shown = 0;
 	if (!osk_predict_active(osk))
 		return;
-	add_key(osk, KEY_SCROLL_L, LOOK_SCROLL, 458, OSK_BAR_CY, 36, 32, 42, 36);
-	add_key(osk, KEY_SCROLL_R, LOOK_SCROLL, 500, OSK_BAR_CY, 36, 32, 42, 36);
+	add_key(osk, KEY_SCROLL_L, LOOK_SCROLL, osk_wx(osk, 458), OSK_BAR_CY, 36, 32, 42, 36);
+	add_key(osk, KEY_SCROLL_R, LOOK_SCROLL, osk_wx(osk, 500), OSK_BAR_CY, 36, 32, 42, 36);
 	for (i = osk->cand_first; i < osk->ncand; i++) {
-		float w = osk_cand_width(&osk->cand[i]);
+		float w = osk_cand_width(osk, &osk->cand[i]);
 		osk_key *k;
 
-		if (x + w > OSK_BAR_X1 && i > osk->cand_first)
+		if (x + w > OSK_BAR_X1(osk) && i > osk->cand_first)
 			break;
 		k = add_key(osk, KEY_CANDIDATE, LOOK_CANDIDATE, x + w / 2, OSK_BAR_CY, w + 12, 30,
 			    w + OSK_BAR_GAP, 36);

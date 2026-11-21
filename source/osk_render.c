@@ -235,8 +235,10 @@ static void round_box(float x0, float y0, float x1, float y1, osk_color c)
    behind the scroll arrows */
 static void draw_bar(osk_keyboard *osk)
 {
-	window(OSK_TEX_FRAME_THIN, 8, 38, 134, 484, 36, with_alpha(grey(150), 0), c_white);
-	round_box(436, 137, 520, 167, grey(226));
+	float x0 = osk_wx(osk, 38), x1 = osk_wx(osk, 522);
+
+	window(OSK_TEX_FRAME_THIN, 8, x0, 134, x1 - x0, 36, with_alpha(grey(150), 0), c_white);
+	round_box(osk_wx(osk, 436), 137, osk_wx(osk, 520), 167, grey(226));
 }
 
 static void draw_textbox(osk_keyboard *osk)
@@ -247,18 +249,20 @@ static void draw_textbox(osk_keyboard *osk)
 	text_style st = { osk_text_font, from_u32(th->text), from_u32(th->text) };
 	osk_color grey_arrow = grey(128);
 
-	window(OSK_TEX_FRAME_THICK, 16, 39, 30.33f, 556, 100, with_alpha(frame, 0), c_white);
-	window(OSK_TEX_FRAME_THIN, 8, 46, 36.83f, 542, 87, with_alpha(frame, 0), c_white);
+	float tx = osk_wx(osk, 39), arrow_x = osk_wx(osk, 584) - 38;
+
+	window(OSK_TEX_FRAME_THICK, 16, tx, 30.33f, 556 * osk->wx, 100, with_alpha(frame, 0), c_white);
+	window(OSK_TEX_FRAME_THIN, 8, osk_wx(osk, 46), 36.83f, 542 * osk->wx, 87, with_alpha(frame, 0), c_white);
 
 	if (!osk->len && osk->cfg.title && osk->cfg.title[0]) {
 		osk_color t = from_u32(th->title);
 		text_style ph = { { 25, 30, -1 }, t, mix(t, c_white, 6 / 255.0f) };
-		text_at(&ph, osk->cfg.title, 52, 46.33f);
+		text_at(&ph, osk->cfg.title, osk_wx(osk, 52), 46.33f);
 	}
 
 	n = osk_wrap_text(osk, start);
 	for (line = osk->scroll; line < n && line < osk->scroll + OSK_TEXT_LINES; line++) {
-		float x = OSK_TEXT_X, top = OSK_TEXT_Y + (line - osk->scroll) * OSK_TEXT_LINE_H;
+		float x = OSK_TEXT_XW(osk), top = OSK_TEXT_Y + (line - osk->scroll) * OSK_TEXT_LINE_H;
 		for (i = start[line]; i < start[line + 1]; i++) {
 			uint32_t cp = osk_display_char(osk, i);
 			text_style pending = st;
@@ -280,7 +284,7 @@ static void draw_textbox(osk_keyboard *osk)
 	/* caret: red bar pulsing at 8 degrees per frame */
 	caret_line = osk_line_of(start, n, osk->caret);
 	if (caret_line >= osk->scroll && caret_line < osk->scroll + OSK_TEXT_LINES) {
-		float x = OSK_TEXT_X + osk_caret_x(osk, start, caret_line, osk->caret);
+		float x = OSK_TEXT_XW(osk) + osk_caret_x(osk, start, caret_line, osk->caret);
 		float top = OSK_TEXT_Y + (caret_line - osk->scroll) * OSK_TEXT_LINE_H;
 		float a = sinf(osk->frame * 8.0f * (float)M_PI / 180.0f) * 127 + 127;
 
@@ -290,9 +294,9 @@ static void draw_textbox(osk_keyboard *osk)
 
 	/* scroll arrows while the text is longer than the box */
 	if (osk->scroll > 0)
-		pic(OSK_TEX_ARROW, 546, 46, 38, 30, with_alpha(grey_arrow, 0), c_white);
+		pic(OSK_TEX_ARROW, arrow_x, 46, 38, 30, with_alpha(grey_arrow, 0), c_white);
 	if (osk->scroll + OSK_TEXT_LINES < n)
-		quad(OSK_TEX_ARROW, 546.17f, 84.92f, 584.17f, 114.92f, 0, 1, 1, 0,
+		quad(OSK_TEX_ARROW, arrow_x + 0.17f, 84.92f, arrow_x + 38.17f, 114.92f, 0, 1, 1, 0,
 		     with_alpha(grey_arrow, 0), c_white, NULL);
 }
 
@@ -583,9 +587,9 @@ static void draw_key(osk_keyboard *osk, const osk_key *k)
 		unsigned i;
 
 		st = (text_style){ osk_cand_font, grey(96), grey(96) };
-		if (w > OSK_BAR_X1 - OSK_BAR_X0) {
-			st.fs.sx *= (OSK_BAR_X1 - OSK_BAR_X0) / w;
-			w = OSK_BAR_X1 - OSK_BAR_X0;
+		if (w > OSK_BAR_X1(osk) - OSK_BAR_X0(osk)) {
+			st.fs.sx *= (OSK_BAR_X1(osk) - OSK_BAR_X0(osk)) / w;
+			w = OSK_BAR_X1(osk) - OSK_BAR_X0(osk);
 		}
 		x = k->cx - w / 2;
 		for (i = 0; i < c->len; i++)
@@ -744,7 +748,7 @@ void osk_render(osk_keyboard *osk)
 	if (!(osk->cfg.flags & OSK_FLAG_LOCK_LAYOUT)) {
 		osk_color v[4];
 		vgrad(c_white, grey(224), v);
-		quad(OSK_TEX_TOOL, 250, 399, 390, 449, 0, 0, 1, 1, with_alpha(grey(126), 0), grey(231), v);
+		quad(OSK_TEX_TOOL, osk_wx(osk, 250), 399, osk_wx(osk, 390), 449, 0, 0, 1, 1, with_alpha(grey(126), 0), grey(231), v);
 	}
 	draw_keys(osk, page, npage, true);
 	draw_textbox(osk);

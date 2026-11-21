@@ -737,11 +737,11 @@ static void refresh_prediction(osk_keyboard *osk, bool force)
 static unsigned previous_page(const osk_keyboard *osk)
 {
 	unsigned i = osk->cand_first;
-	float x = OSK_BAR_X0;
+	float x = OSK_BAR_X0(osk);
 
 	while (i > 0) {
-		float w = osk_cand_width(&osk->cand[i - 1]);
-		if (x + w > OSK_BAR_X1 && i != osk->cand_first)
+		float w = osk_cand_width(osk, &osk->cand[i - 1]);
+		if (x + w > OSK_BAR_X1(osk) && i != osk->cand_first)
 			break;
 		x += w + OSK_BAR_GAP;
 		i--;
@@ -930,16 +930,16 @@ static bool pointer_textbox(osk_keyboard *osk)
 	unsigned start[OSK_MAX_CHARS + 2], n, line, i, end, best;
 	float x, bx = 1e9f;
 
-	if (!pointer_in(osk, 39, 30.33f, 556, 100))
+	if (!pointer_in(osk, osk_wx(osk, 39), 30.33f, 556 * osk->wx, 100))
 		return false;
 	phone_commit(osk);
 
 	n = osk_wrap_text(osk, start);
-	if (n > OSK_TEXT_LINES && pointer_in(osk, 546, 46, 38, 30)) {
+	if (n > OSK_TEXT_LINES && pointer_in(osk, osk_wx(osk, 584) - 38, 46, 38, 30)) {
 		caret_line(osk, -1);
 		return true;
 	}
-	if (n > OSK_TEXT_LINES && pointer_in(osk, 546, 85, 38, 30)) {
+	if (n > OSK_TEXT_LINES && pointer_in(osk, osk_wx(osk, 584) - 38, 85, 38, 30)) {
 		caret_line(osk, 1);
 		return true;
 	}
@@ -951,7 +951,7 @@ static bool pointer_textbox(osk_keyboard *osk)
 	end = start[line + 1];
 	if (line + 1 < n)
 		end--;
-	x = osk->px - OSK_TEXT_X;
+	x = osk->px - OSK_TEXT_XW(osk);
 	best = start[line];
 	for (i = start[line]; i <= end; i++) {
 		float d = fabsf(osk_caret_x(osk, start, line, i) - x);
@@ -1024,6 +1024,7 @@ osk_keyboard *OSK_Create(const osk_config *cfg)
 	   square pixels on the display; the design area is centered in it. */
 	osk->vh = OSK_DESIGN_H;
 	osk->vw = (osk->cfg.flags & OSK_FLAG_WIDESCREEN) ? OSK_DESIGN_W * 4.0f / 3.0f : OSK_DESIGN_W;
+	osk->wx = (osk->cfg.flags & OSK_FLAG_WIDESCREEN) ? 4.0f / 3.0f : 1.0f;
 	osk->ox = (osk->vw - OSK_DESIGN_W) / 2;
 	osk->oy = 0;
 

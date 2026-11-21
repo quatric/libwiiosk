@@ -166,6 +166,8 @@ struct osk_keyboard {
 
 	/* virtual screen */
 	float vw, vh, ox, oy;
+	float wx;		/* 16:9: the controls spread horizontally by this factor (4/3), or 1 */
+	bool spread;		/* keys added now are spread (not the windows, not the candidates) */
 
 	/* pointer */
 	bool pointer_valid;
@@ -277,12 +279,12 @@ float osk_text_width(const uint32_t *cps, unsigned n, const osk_font_size *fs);
 float osk_utf8_width(const char *s, const osk_font_size *fs);
 
 /* candidate bar layout (osk_layouts.c) */
-#define OSK_BAR_X0		45.0f	/* candidate text area */
-#define OSK_BAR_X1		435.0f
+#define OSK_BAR_X0_D		45.0f	/* candidate text area, in design units */
+#define OSK_BAR_X1_D		435.0f
 #define OSK_BAR_CY		152.0f
 #define OSK_BAR_GAP		20.0f
 extern const osk_font_size osk_cand_font;
-float osk_cand_width(const osk_candidate *c);
+float osk_cand_width(const osk_keyboard *osk, const osk_candidate *c);
 
 /* text box layout */
 #define OSK_TEXT_X		51.0f
@@ -377,5 +379,16 @@ void osk_backend_end(void);
 
 /* osk_render.c */
 void osk_render(osk_keyboard *osk);
+
+/* A design x coordinate spread about the center for 16:9, as the system keyboard does:
+   positions spread, the controls themselves keep their size. */
+static inline float osk_wx(const osk_keyboard *osk, float x)
+{
+	return 320 + (x - 320) * osk->wx;
+}
+#define OSK_BAR_X0(osk)		osk_wx(osk, OSK_BAR_X0_D)
+#define OSK_BAR_X1(osk)		osk_wx(osk, OSK_BAR_X1_D)
+#define OSK_TEXT_XW(osk)	osk_wx(osk, OSK_TEXT_X)
+#define OSK_TEXT_WW(osk)	(OSK_TEXT_W * (osk)->wx)
 
 #endif /* __OSK_INTERNAL_H__ */

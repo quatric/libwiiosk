@@ -134,7 +134,7 @@ unsigned osk_wrap_text(const osk_keyboard *osk, unsigned start[OSK_MAX_CHARS + 2
 			continue;
 		}
 		adv = osk_char_advance(cp, &osk_text_font);
-		if (x > 0 && x + adv - osk_text_font.char_space > OSK_TEXT_W) {
+		if (x > 0 && x + adv - osk_text_font.char_space > OSK_TEXT_WW(osk)) {
 			start[++n] = i;
 			x = 0;
 		}
