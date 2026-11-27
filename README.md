@@ -1,6 +1,6 @@
 # libwiiosk
 
-On-screen software keyboard library for Wii homebrew, built on libogc / GX.
+On-screen software keyboard library for Wii homebrew, built on libogc2 / GX.
 
 ![QWERTY with word prediction, the More page, AZERTY and the numpad](docs/layouts.png)
 
@@ -28,7 +28,7 @@ On-screen software keyboard library for Wii homebrew, built on libogc / GX.
 
 ## Building
 
-Needs devkitPPC and libogc.
+Needs devkitPPC and libogc2.
 
 ```sh
 make                 # lib/libwiiosk.a
