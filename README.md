@@ -469,3 +469,11 @@ commercial font and is not included; `source/osk_font_data.c` holds glyph bitmap
 `tools/mkfont.py`. To build with a different font, pass its TTF/OTF to `tools/mkfont.py`; an
 optional second font (`path[:index]`) supplies glyphs the first lacks. The shipped atlas was made
 with `tools/mkfont.py FOT-RodinNTLGPro-DB.otf /System/Library/Fonts/Helvetica.ttc:1`.
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
