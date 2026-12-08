@@ -630,13 +630,38 @@ static void numeric_tests(void)
 	check(!strcmp(OSK_GetText(osk), "1.23."), "numeric dot key");
 	OSK_Destroy(osk);
 
+	/* configNumericWithSeparator: digits only, the separator is the text
+	   box's bars */
 	cfg.layout = OSK_LAYOUT_NUMERIC_SEPARATOR;
 	osk = OSK_Create(&cfg);
 	type(osk, "1,2.3x");
-	check(!strcmp(OSK_GetText(osk), "1,2.3"), "numeric separator");
+	check(!strcmp(OSK_GetText(osk), "123"), "numeric separator");
 	click(osk, 211, 358);
 	click(osk, 443, 358);
-	check(!strcmp(OSK_GetText(osk), "1,2.3,."), "numeric separator keys");
+	check(!strcmp(OSK_GetText(osk), "123"), "numeric separator: no extra keys");
+	click(osk, 211, 199);				/* 1 */
+	check(!strcmp(OSK_GetText(osk), "1231"), "numeric separator: 1 key");
+	OSK_Destroy(osk);
+
+	/* OSK_NumericConfig */
+	OSK_NumericConfig(&cfg, OSK_LAYOUT_QWERTY);
+	check(cfg.layout == OSK_LAYOUT_NUMERIC, "numeric config: plain keypad");
+	check(cfg.max_chars == OSK_NUMERIC_DEFAULT_CHARS, "numeric config: 16 digits");
+	check(!cfg.dictionary && !cfg.dictionaries, "numeric config: no dictionary");
+	OSK_NumericConfig(&cfg, OSK_LAYOUT_NUMERIC_BIGTEXT_DOT);
+	check(cfg.layout == OSK_LAYOUT_NUMERIC_DOT, "numeric config: big text dot");
+	cfg.max_chars = 4;
+	osk = OSK_Create(&cfg);
+	type(osk, "123456");
+	check(!strcmp(OSK_GetText(osk), "1234"), "numeric config: max_chars");
+	/* the big text box: a click on its left end puts the caret first */
+	click(osk, 90, 111);
+	type(osk, "9");
+	check(!strcmp(OSK_GetText(osk), "1234"), "numeric config: full");
+	OSK_SetText(osk, "56");
+	click(osk, 90, 111);
+	type(osk, "7");
+	check(!strcmp(OSK_GetText(osk), "756"), "numeric config: big text box click");
 	OSK_Destroy(osk);
 }
 

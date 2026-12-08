@@ -127,3 +127,23 @@ osk_status OSK_Prompt(const osk_config *cfg, GXRModeObj *rmode, void *xfb,
 	free(alloc2);
 	return status;
 }
+
+osk_status OSK_PromptNumber(osk_layout keypad, const char *title, unsigned max_chars,
+			    GXRModeObj *rmode, void *xfb, char *out, size_t out_size)
+{
+	osk_config c;
+
+	OSK_NumericConfig(&c, keypad);
+	c.title = title;
+	if (max_chars)
+		c.max_chars = max_chars;
+	/* every character on the keypads is one byte */
+	if (out_size && c.max_chars > out_size - 1)
+		c.max_chars = out_size - 1;
+	if (!c.max_chars) {
+		if (out && out_size)
+			out[0] = 0;
+		return OSK_STATUS_CANCELLED;
+	}
+	return OSK_Prompt(&c, rmode, xfb, out, out_size);
+}

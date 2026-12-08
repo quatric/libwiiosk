@@ -223,6 +223,33 @@ int main(int argc, char **argv)
 	shoot(osk, "numeric");
 	OSK_Destroy(osk);
 
+	/* the number keypads (configNumeric*), in the big text box */
+	{
+		static const struct { osk_layout layout; unsigned flags; const char *name, *title, *text; } nums[] = {
+			{ OSK_LAYOUT_NUMERIC, 0, "number", NULL, "2009" },
+			{ OSK_LAYOUT_NUMERIC, 0, "number_title", "Enter a number.", NULL },
+			{ OSK_LAYOUT_NUMERIC_DOT, 0, "number_dot", NULL, "3.14159" },
+			{ OSK_LAYOUT_NUMERIC_SEPARATOR, 0, "number_separator", NULL, "1234567890123456" },
+			{ OSK_LAYOUT_NUMERIC_SEPARATOR, OSK_FLAG_WIDESCREEN, "number_wide", NULL, "12345678" },
+		};
+		unsigned i;
+
+		for (i = 0; i < sizeof(nums) / sizeof(nums[0]); i++) {
+			osk_config cfg;
+
+			OSK_NumericConfig(&cfg, nums[i].layout);
+			cfg.flags |= nums[i].flags;
+			cfg.title = nums[i].title;
+			cfg.initial = nums[i].text;
+			if (nums[i].flags & OSK_FLAG_WIDESCREEN)
+				cfg.screen_width = 854;
+			osk = OSK_Create(&cfg);
+			frames(osk, 11, 0);
+			shoot(osk, nums[i].name);
+			OSK_Destroy(osk);
+		}
+	}
+
 	osk = make(OSK_LAYOUT_QWERTY, OSK_FLAG_WIDESCREEN | OSK_FLAG_PASSWORD | OSK_FLAG_NO_CANCEL, NULL, "secret");
 	point(osk, 400, 300, 10);
 	shoot(osk, "wide");

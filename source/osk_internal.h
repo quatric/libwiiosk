@@ -136,7 +136,8 @@ struct osk_keyboard {
 	osk_layout letters;		/* letter layout behind the letters tab */
 	bool phone;			/* cellphone keypad shown */
 	bool numeric;			/* OSK_LAYOUT_NUMPAD, locked: the keypad holds only numbers */
-	unsigned numvar;		/* OSK_LAYOUT_NUMERIC*: 1 digits, 2 + dot, 3 + separator; 0 for the old numpad */
+	unsigned numvar;		/* OSK_LAYOUT_NUMERIC*: 1 digits, 2 + dot, 3 + separator bars; 0 for the old numpad */
+	bool bigtext;			/* the numeric keypads' one-line text box of big digits */
 	phone_mode mode;
 	bool phone_upper;		/* PHONE_ABC: the next letter is a capital */
 	int tap_slot;			/* key of the pending multi-tap letter (at
@@ -286,13 +287,24 @@ float osk_utf8_width(const char *s, const osk_font_size *fs);
 extern const osk_font_size osk_cand_font;
 float osk_cand_width(const osk_keyboard *osk, const osk_candidate *c);
 
-/* text box layout */
-#define OSK_TEXT_X		51.0f
-#define OSK_TEXT_Y		40.33f
-#define OSK_TEXT_W		488.0f
-#define OSK_TEXT_LINE_H		37.0f
-#define OSK_TEXT_LINES		2
+/* text box layout, in design units (x before the 16:9 spread): the
+   system keyboard's fs_VK_textBox_a, two lines, or for the numeric
+   keypads fs_VK_textBox_b, one line of big digits */
+typedef struct {
+	float fx, fy, fw, fh;		/* outer frame */
+	float ix, iy, iw, ih;		/* inner frame */
+	float x, y, w;			/* text area: left, top of the first line, width */
+	float line_h;
+	unsigned lines;
+	osk_font_size font;
+	float title_x, title_y;		/* placeholder, top left */
+	osk_font_size title_font;
+	bool arrows;			/* scroll arrows at the right */
+	bool spread;			/* 16:9: stretched over the width (else kept, centered) */
+} osk_textbox;
+
 extern const osk_font_size osk_text_font;
+const osk_textbox *osk_textbox_of(const osk_keyboard *osk);
 
 /* Breaks the text into lines; line i covers [start[i], start[i + 1]). The
    '\n' ending a line belongs to that line. Returns the number of lines. */
@@ -388,7 +400,16 @@ static inline float osk_wx(const osk_keyboard *osk, float x)
 }
 #define OSK_BAR_X0(osk)		osk_wx(osk, OSK_BAR_X0_D)
 #define OSK_BAR_X1(osk)		osk_wx(osk, OSK_BAR_X1_D)
-#define OSK_TEXT_XW(osk)	osk_wx(osk, OSK_TEXT_X)
-#define OSK_TEXT_WW(osk)	(OSK_TEXT_W * (osk)->wx)
+/* a text box x coordinate and width on the virtual screen */
+static inline float osk_tb_x(const osk_keyboard *osk, const osk_textbox *tb, float x)
+{
+	return tb->spread ? osk_wx(osk, x) : x;
+}
+static inline float osk_tb_w(const osk_keyboard *osk, const osk_textbox *tb, float w)
+{
+	return tb->spread ? w * osk->wx : w;
+}
+#define OSK_TEXT_XW(osk)	osk_tb_x(osk, osk_textbox_of(osk), osk_textbox_of(osk)->x)
+#define OSK_TEXT_WW(osk)	osk_tb_w(osk, osk_textbox_of(osk), osk_textbox_of(osk)->w)
 
 #endif /* __OSK_INTERNAL_H__ */

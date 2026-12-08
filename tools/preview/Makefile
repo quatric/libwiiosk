@@ -8,7 +8,8 @@ LIBSRC	:= ../../source/osk_core.c ../../source/osk_layouts.c ../../source/osk_te
 	   ../../source/osk_font_data.c \
 	   ../../source/osk_predict.c $(wildcard ../../source/dict/*.c) \
 	   ../../source/osk_brsar.c ../../source/osk_seqsynth.c ../../source/osk_sound_data.c \
-	   ../../source/osk_syslang.c ../../source/osk_langdict.c ../../source/osk_unpack.c
+	   ../../source/osk_syslang.c ../../source/osk_langdict.c ../../source/osk_unpack.c \
+	   ../../source/osk_numeric.c
 HOSTSRC	:= soft.c png.c
 
 all: wiiosk_preview wiiosk_selftest wiiosk_texdump

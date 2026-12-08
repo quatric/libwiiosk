@@ -75,6 +75,8 @@ int main(int argc, char **argv)
 		{ OSK_LAYOUT_QWERTY, false }, { OSK_LAYOUT_QWERTY, true },
 		{ OSK_LAYOUT_QWERTZ, false }, { OSK_LAYOUT_AZERTY, false },
 		{ OSK_LAYOUT_NUMPAD, false }, { OSK_LAYOUT_NUMPAD, true },
+		{ OSK_LAYOUT_NUMERIC, false }, { OSK_LAYOUT_NUMERIC_DOT, false },
+		{ OSK_LAYOUT_NUMERIC_SEPARATOR, false },
 	};
 	unsigned frame = 0, page = 0;
 
@@ -82,13 +84,21 @@ int main(int argc, char **argv)
 	for (;;) {
 		if (frame % 90 == 0) {
 			OSK_Destroy(osk);
-			OSK_DefaultConfig(&cfg);
-			cfg.initial = text[pages[page].layout == OSK_LAYOUT_NUMPAD];
-			cfg.max_chars = OSK_MAX_CHARS;
-			cfg.layout = pages[page].layout;
+			if (pages[page].layout >= OSK_LAYOUT_NUMERIC) {
+				/* the number keypads, in their big text box */
+				OSK_NumericConfig(&cfg, pages[page].layout);
+				cfg.initial = pages[page].layout == OSK_LAYOUT_NUMERIC_DOT ? "3.14159" :
+					      pages[page].layout == OSK_LAYOUT_NUMERIC_SEPARATOR ?
+					      "1234567890123456" : "2009";
+			} else {
+				OSK_DefaultConfig(&cfg);
+				cfg.initial = text[pages[page].layout == OSK_LAYOUT_NUMPAD];
+				cfg.max_chars = OSK_MAX_CHARS;
+				cfg.layout = pages[page].layout;
+				cfg.flags = OSK_FLAG_MULTILINE;
+			}
 			cfg.screen_width = rmode->fbWidth;
 			cfg.screen_height = rmode->efbHeight;
-			cfg.flags = OSK_FLAG_MULTILINE;
 			osk = OSK_Create(&cfg);
 			if (pages[page].alt) {
 				osk_input in = { .down = OSK_BTN_ALT };

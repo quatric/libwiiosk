@@ -244,25 +244,41 @@ static void draw_bar(osk_keyboard *osk)
 static void draw_textbox(osk_keyboard *osk)
 {
 	const osk_theme *th = &osk->theme;
+	const osk_textbox *tb = osk_textbox_of(osk);
 	osk_color frame = from_u32(th->textbox_border);
 	unsigned start[OSK_MAX_CHARS + 2], n, line, i, caret_line;
-	text_style st = { osk_text_font, from_u32(th->text), from_u32(th->text) };
+	/* the big digits are blue (0, 114, 255) unless the app brings its own theme */
+	osk_color ink = from_u32(osk->bigtext && !osk->cfg.theme ? 0x0072FFFF : th->text);
+	text_style st = { tb->font, ink, ink };
 	osk_color grey_arrow = grey(128);
 
-	float tx = osk_wx(osk, 39), arrow_x = osk_wx(osk, 584) - 38;
+	float arrow_x = osk_wx(osk, 584) - 38;
 
-	window(OSK_TEX_FRAME_THICK, 16, tx, 30.33f, 556 * osk->wx, 100, with_alpha(frame, 0), c_white);
-	window(OSK_TEX_FRAME_THIN, 8, osk_wx(osk, 46), 36.83f, 542 * osk->wx, 87, with_alpha(frame, 0), c_white);
+	window(OSK_TEX_FRAME_THICK, 16, osk_tb_x(osk, tb, tb->fx), tb->fy, osk_tb_w(osk, tb, tb->fw), tb->fh,
+	       with_alpha(frame, 0), c_white);
+	window(OSK_TEX_FRAME_THIN, 8, osk_tb_x(osk, tb, tb->ix), tb->iy, osk_tb_w(osk, tb, tb->iw), tb->ih,
+	       with_alpha(frame, 0), c_white);
+
+	/* configNumericWithSeparator: N_separateBarAll, three 3x64 bars
+	   (white 210) at -117, 0 and 119 from the box's center */
+	if (osk->numvar == 3) {
+		static const float bar_x[3] = { -117, 0, 119 };
+		float cy = tb->fy + tb->fh / 2;
+
+		for (i = 0; i < 3; i++)
+			pic(OSK_TEX_WHITE, osk_tb_x(osk, tb, 320 + bar_x[i]) - 1.5f, cy - 32, 3, 64,
+			    c_clear, grey(210));
+	}
 
 	if (!osk->len && osk->cfg.title && osk->cfg.title[0]) {
 		osk_color t = from_u32(th->title);
-		text_style ph = { { 25, 30, -1 }, t, mix(t, c_white, 6 / 255.0f) };
-		text_at(&ph, osk->cfg.title, osk_wx(osk, 52), 46.33f);
+		text_style ph = { tb->title_font, t, mix(t, c_white, 6 / 255.0f) };
+		text_at(&ph, osk->cfg.title, osk_tb_x(osk, tb, tb->title_x), tb->title_y);
 	}
 
 	n = osk_wrap_text(osk, start);
-	for (line = osk->scroll; line < n && line < osk->scroll + OSK_TEXT_LINES; line++) {
-		float x = OSK_TEXT_XW(osk), top = OSK_TEXT_Y + (line - osk->scroll) * OSK_TEXT_LINE_H;
+	for (line = osk->scroll; line < n && line < osk->scroll + tb->lines; line++) {
+		float x = OSK_TEXT_XW(osk), top = tb->y + (line - osk->scroll) * tb->line_h;
 		for (i = start[line]; i < start[line + 1]; i++) {
 			uint32_t cp = osk_display_char(osk, i);
 			text_style pending = st;
@@ -283,19 +299,21 @@ static void draw_textbox(osk_keyboard *osk)
 
 	/* caret: red bar pulsing at 8 degrees per frame */
 	caret_line = osk_line_of(start, n, osk->caret);
-	if (caret_line >= osk->scroll && caret_line < osk->scroll + OSK_TEXT_LINES) {
+	if (caret_line >= osk->scroll && caret_line < osk->scroll + tb->lines) {
 		float x = OSK_TEXT_XW(osk) + osk_caret_x(osk, start, caret_line, osk->caret);
-		float top = OSK_TEXT_Y + (caret_line - osk->scroll) * OSK_TEXT_LINE_H;
+		float top = tb->y + (caret_line - osk->scroll) * tb->line_h;
 		float a = sinf(osk->frame * 8.0f * (float)M_PI / 180.0f) * 127 + 127;
 
-		pic(OSK_TEX_WHITE, x - 2, top + 2, 4, OSK_TEXT_LINE_H - 4, c_clear,
+		pic(OSK_TEX_WHITE, x - 2, top + 2, 4, tb->line_h - 4, c_clear,
 		    with_alpha(from_u32(th->caret), clamp8(a * (th->caret & 0xFF) / 255.0f)));
 	}
 
 	/* scroll arrows while the text is longer than the box */
+	if (!tb->arrows)
+		return;
 	if (osk->scroll > 0)
 		pic(OSK_TEX_ARROW, arrow_x, 46, 38, 30, with_alpha(grey_arrow, 0), c_white);
-	if (osk->scroll + OSK_TEXT_LINES < n)
+	if (osk->scroll + tb->lines < n)
 		quad(OSK_TEX_ARROW, arrow_x + 0.17f, 84.92f, arrow_x + 38.17f, 114.92f, 0, 1, 1, 0,
 		     with_alpha(grey_arrow, 0), c_white, NULL);
 }

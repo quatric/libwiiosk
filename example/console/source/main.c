@@ -17,6 +17,7 @@ static void print_menu(const char *last)
 	printf("  wiiosk " WIIOSK_VERSION_STRING " console example\n\n");
 	printf("  A     enter a name (QWERTY)\n");
 	printf("  1     enter a number (numpad)\n");
+	printf("  2     enter a PIN (number keypad)\n");
 	printf("  HOME  exit\n\n");
 	if (last)
 		printf("  You entered: \"%s\"\n", last);
@@ -54,6 +55,12 @@ int main(int argc, char **argv)
 
 		if (down & WPAD_BUTTON_HOME)
 			break;
+		if (down & WPAD_BUTTON_2) {
+			/* just the number keypad, in one call */
+			st = OSK_PromptNumber(OSK_LAYOUT_NUMERIC, "Enter a PIN", 4, rmode, xfb, buf, sizeof(buf));
+			WPAD_SetDataFormat(WPAD_CHAN_0, WPAD_FMT_BTNS_ACC);
+			print_menu(st == OSK_STATUS_DONE ? buf : "(cancelled)");
+		}
 		if (down & (WPAD_BUTTON_A | WPAD_BUTTON_1)) {
 			OSK_DefaultConfig(&cfg);
 			if (down & WPAD_BUTTON_A) {

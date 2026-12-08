@@ -12,6 +12,39 @@ osk_text.c -- proportional text metrics and text box layout
 
 const osk_font_size osk_text_font = { 32, 37, -1 };
 
+/* fs_VK_textBox_a: N_TextBox (-11, 204.67), the windows 556x100 and
+   542x87 around (8, -45), T_2l_TextBox 488x76 at (-14, -43), 32x37 */
+static const osk_textbox textbox_a = {
+	39, 30.33f, 556, 100,
+	46, 36.83f, 542, 87,
+	51, 40.33f, 488,
+	37, 2, { 32, 37, -1 },
+	52, 46.33f, { 25, 30, -1 },
+	true, true
+};
+
+/* fs_VK_textBox_b (configNumeric*, CONFIG_BIGTEXT): N_TextBox (0, 176.67),
+   the windows 504x96 and 488x80 around (0, -48), T_2l_TextBox 472x60 at
+   (2, -50) in 47x57 with a line space of -6, T_title_text 472x72 at
+   (2, 128) in 32x38; the scroll arrows stay hidden. The system font's
+   digits advance 20 of its 32 units, 29.375 at 47: sixteen fill the line,
+   four between each pair of separator bars. This font's digits are
+   wider (31.4), so the character space takes them back to that pitch.
+   In 16:9 it keeps its size, so the bars stay between the groups. */
+static const osk_textbox textbox_b = {
+	68, 63.33f, 504, 96,
+	76, 71.33f, 488, 80,
+	86, 83.33f, 472,
+	57, 1, { 47, 57, -2.1f },
+	86, 76, { 32, 38, -2 },
+	false, false
+};
+
+const osk_textbox *osk_textbox_of(const osk_keyboard *osk)
+{
+	return osk->bigtext ? &textbox_b : &textbox_a;
+}
+
 /* Unpack the glyph atlas (osk_font_atlas_w * osk_font_atlas_h / 2 bytes,
    free() it when done). */
 u8 *osk_font_unpack(void)
@@ -120,6 +153,7 @@ uint32_t osk_display_char(const osk_keyboard *osk, unsigned index)
 
 unsigned osk_wrap_text(const osk_keyboard *osk, unsigned start[OSK_MAX_CHARS + 2])
 {
+	const osk_font_size *fs = &osk_textbox_of(osk)->font;
 	unsigned i, n = 0;
 	float x = 0;
 
@@ -133,8 +167,8 @@ unsigned osk_wrap_text(const osk_keyboard *osk, unsigned start[OSK_MAX_CHARS + 2
 			x = 0;
 			continue;
 		}
-		adv = osk_char_advance(cp, &osk_text_font);
-		if (x > 0 && x + adv - osk_text_font.char_space > OSK_TEXT_WW(osk)) {
+		adv = osk_char_advance(cp, fs);
+		if (x > 0 && x + adv - fs->char_space > OSK_TEXT_WW(osk)) {
 			start[++n] = i;
 			x = 0;
 		}
@@ -161,7 +195,7 @@ float osk_caret_x(const osk_keyboard *osk, const unsigned *start, unsigned line,
 	for (i = start[line]; i < index; i++) {
 		uint32_t cp = osk_display_char(osk, i);
 		if (cp != '\n')
-			x += osk_char_advance(cp, &osk_text_font);
+			x += osk_char_advance(cp, &osk_textbox_of(osk)->font);
 	}
 	return x;
 }

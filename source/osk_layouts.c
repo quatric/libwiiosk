@@ -287,13 +287,12 @@ unsigned osk_phone_chars(const osk_keyboard *osk, unsigned slot, uint32_t out[16
 			return 0;
 		out[0] = numeric[slot];
 		if (osk->numvar) {
-			/* the system keypads: 0-9, then '.' bottom right, ',' bottom left */
-			if (slot == 9)
-				out[0] = osk->numvar == 3 ? ',' : 0;
-			else if (slot == 11)
-				out[0] = osk->numvar >= 2 ? '.' : 0;
-			else if (slot == 12)
+			/* the system keypads (doNumericMode): 1-9 and 0, the '*' and
+			   '#' keys hidden; doNumericWithDotMode shows '.' on '#' */
+			if (slot == 9 || slot == 12)
 				out[0] = 0;
+			else if (slot == 11)
+				out[0] = osk->numvar == 2 ? '.' : 0;
 			return out[0] ? 1 : 0;
 		}
 		return 1;
@@ -364,7 +363,7 @@ static void build_phone(osk_keyboard *osk)
 	for (i = 0; i < OSK_PHONE_SLOTS; i++) {
 		if (!osk->numeric && (i == 9 || i == 11))
 			continue;
-		if (osk->numvar && (i == 9 ? osk->numvar < 3 : i == 11 && osk->numvar < 2))
+		if (osk->numvar && (i == 9 || (i == 11 && osk->numvar != 2)))
 			continue;
 		k = add_key(osk, KEY_PHONE, LOOK_PAD, phone_x(i), phone_y(i), 116, 54, 115, 53);
 		if (k)

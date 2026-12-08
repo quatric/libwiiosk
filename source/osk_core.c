@@ -152,27 +152,28 @@ bool osk_accepts(const osk_keyboard *osk, uint32_t cp)
 	} else if (!OSK_CanDisplay(cp)) {
 		return false;
 	}
-	if (osk->numvar && !(cp >= '0' && cp <= '9') && !(osk->numvar >= 2 && cp == '.') &&
-	    !(osk->numvar == 3 && cp == ','))
+	/* the numeric keypads take digits, and the dot keypad its '.' */
+	if (osk->numvar && !(cp >= '0' && cp <= '9') && !(osk->numvar == 2 && cp == '.'))
 		return false;
 	if (osk->cfg.filter && !osk->cfg.filter(cp, osk->cfg.user))
 		return false;
 	return true;
 }
 
-/* keep the caret's line inside the two visible lines */
+/* keep the caret's line inside the visible lines */
 static void ensure_caret_visible(osk_keyboard *osk)
 {
 	unsigned start[OSK_MAX_CHARS + 2];
 	unsigned n = osk_wrap_text(osk, start);
 	unsigned line = osk_line_of(start, n, osk->caret);
+	unsigned lines = osk_textbox_of(osk)->lines;
 
 	if (line < osk->scroll)
 		osk->scroll = line;
-	if (line >= osk->scroll + OSK_TEXT_LINES)
-		osk->scroll = line - OSK_TEXT_LINES + 1;
-	if (osk->scroll + OSK_TEXT_LINES > n)
-		osk->scroll = n > OSK_TEXT_LINES ? n - OSK_TEXT_LINES : 0;
+	if (line >= osk->scroll + lines)
+		osk->scroll = line - lines + 1;
+	if (osk->scroll + lines > n)
+		osk->scroll = n > lines ? n - lines : 0;
 }
 
 /* insert at the caret without any checks */
@@ -927,24 +928,27 @@ static bool pointer_in(const osk_keyboard *osk, float x, float y, float w, float
 /* text box: click places the caret, the arrows move it by a line */
 static bool pointer_textbox(osk_keyboard *osk)
 {
+	const osk_textbox *tb = osk_textbox_of(osk);
 	unsigned start[OSK_MAX_CHARS + 2], n, line, i, end, best;
 	float x, bx = 1e9f;
 
-	if (!pointer_in(osk, osk_wx(osk, 39), 30.33f, 556 * osk->wx, 100))
+	if (!pointer_in(osk, osk_tb_x(osk, tb, tb->fx), tb->fy, osk_tb_w(osk, tb, tb->fw), tb->fh))
 		return false;
 	phone_commit(osk);
 
 	n = osk_wrap_text(osk, start);
-	if (n > OSK_TEXT_LINES && pointer_in(osk, osk_wx(osk, 584) - 38, 46, 38, 30)) {
+	if (tb->arrows && n > tb->lines && pointer_in(osk, osk_wx(osk, 584) - 38, 46, 38, 30)) {
 		caret_line(osk, -1);
 		return true;
 	}
-	if (n > OSK_TEXT_LINES && pointer_in(osk, osk_wx(osk, 584) - 38, 85, 38, 30)) {
+	if (tb->arrows && n > tb->lines && pointer_in(osk, osk_wx(osk, 584) - 38, 85, 38, 30)) {
 		caret_line(osk, 1);
 		return true;
 	}
 
-	line = osk->py < OSK_TEXT_Y + OSK_TEXT_LINE_H ? 0 : 1;
+	line = osk->py < tb->y + tb->line_h ? 0 : (unsigned)((osk->py - tb->y) / tb->line_h);
+	if (line >= tb->lines)
+		line = tb->lines - 1;
 	line += osk->scroll;
 	if (line >= n)
 		line = n - 1;
@@ -1036,6 +1040,8 @@ osk_keyboard *OSK_Create(const osk_config *cfg)
 		osk->cfg.dictionary = NULL;
 		osk->cfg.dictionaries = NULL;
 		osk->cfg.dictionary_count = 0;
+		/* CONFIG_NUMERIC_COMMON includes CONFIG_BIGTEXT */
+		osk->bigtext = true;
 	}
 	osk->phone = cfg->layout == OSK_LAYOUT_NUMPAD || osk->numvar;
 	osk->numeric = osk->phone && (osk->cfg.flags & OSK_FLAG_LOCK_LAYOUT);

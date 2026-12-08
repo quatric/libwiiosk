@@ -334,9 +334,26 @@ and adds a space.
 ### Numeric keypads
 
 `OSK_LAYOUT_NUMERIC`, `OSK_LAYOUT_NUMERIC_DOT` and `OSK_LAYOUT_NUMERIC_SEPARATOR` are the system
-keyboard's `configNumeric`, `configNumericWithDot` and `configNumericWithSeparator`: a keypad of 0-9
-(plus `.`, plus `,`), without tabs, Enter, symbols or prediction. Anything else typed on a USB
-keyboard is refused. `cfg.filter` can narrow it further.
+keyboard's `configNumeric`, `configNumericWithDot` and `configNumericWithSeparator`
+(`configNumericBigTextWithDot` is the dot keypad again, `OSK_LAYOUT_NUMERIC_BIGTEXT_DOT`): the
+cellphone keypad's 1-9 and 0 with `*` and `#` hidden, or `.` in place of `#`, without tabs, Enter,
+symbols or prediction. They sit under the system keyboard's big text box: one line of large blue
+digits, sixteen to a line. The separator keypad takes digits only and divides the box in four with
+three bars, four digits to a part (a 16-digit Wii number or friend code). Anything else typed on a
+USB keyboard is refused. `cfg.filter` can narrow it further.
+
+To just ask for a number, `OSK_PromptNumber()` runs the blocking prompt with the keypad:
+
+```c
+char pin[8];
+if (OSK_PromptNumber(OSK_LAYOUT_NUMERIC, "Enter a PIN", 4, rmode, xfb, pin, sizeof(pin)) == OSK_STATUS_DONE)
+	use_pin(pin);
+```
+
+For your own frame loop, `OSK_NumericConfig(&cfg, OSK_LAYOUT_NUMERIC_SEPARATOR)` fills a config
+(16 characters, no dictionary linked) for `OSK_Create()`.
+
+![Number keypads](docs/numeric.png)
 
 `OSK_LAYOUT_NUMPAD` opens the keypad in 123 mode. With `OSK_FLAG_LOCK_LAYOUT` it is a keypad of
 digits, `-`, `.` and `,` only, without tags or symbols.

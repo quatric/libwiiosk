@@ -53,13 +53,24 @@ typedef enum {
 	OSK_LAYOUT_QWERTY_ES,	/* Spanish */
 	OSK_LAYOUT_QWERTY_NL,	/* Dutch */
 	/* since 2.4: the system keyboard's numeric keypads (Manager::configNumeric,
-	   ...WithDot, ...WithSeparator). Locked like OSK_FLAG_LOCK_LAYOUT, without
-	   Enter, symbols or prediction, and they take digits (and the keys
-	   they show) only. */
+	   ...WithDot, ...WithSeparator). The cellphone keypad's 1-9 and 0 with
+	   its '*' and '#' keys hidden, locked like OSK_FLAG_LOCK_LAYOUT, without
+	   Enter, symbols or prediction; since 2.5 under the system keyboard's
+	   one-line text box of big digits (fs_VK_textBox_b). They take digits
+	   (and the dot keypad '.') only. OSK_NumericConfig() and
+	   OSK_PromptNumber() set them up. */
 	OSK_LAYOUT_NUMERIC,		/* 0-9 */
-	OSK_LAYOUT_NUMERIC_DOT,		/* 0-9 and '.' */
-	OSK_LAYOUT_NUMERIC_SEPARATOR	/* 0-9, '.' and the separator ',' */
+	OSK_LAYOUT_NUMERIC_DOT,		/* 0-9 and '.' on the '#' key */
+	OSK_LAYOUT_NUMERIC_SEPARATOR	/* 0-9; the text box is divided in four by three bars
+					   (before 2.5 this took '.' and ',' as well) */
 } osk_layout;
+
+/* Manager::configNumericBigTextWithDot is configNumericWithDot under another name. */
+#define OSK_LAYOUT_NUMERIC_BIGTEXT_DOT	OSK_LAYOUT_NUMERIC_DOT
+
+/* OSK_NumericConfig()'s max_chars: four groups of four, one between each
+   pair of OSK_LAYOUT_NUMERIC_SEPARATOR's bars. */
+#define OSK_NUMERIC_DEFAULT_CHARS	16
 
 enum {
 	OSK_FLAG_PASSWORD	= 1 << 0,	/* show '*' instead of the text */
@@ -170,7 +181,8 @@ typedef enum {
      key_text		character key labels
      key_text_disabled	labels of keys the filter refuses
      textbox_border	text box frame
-     text, caret	typed text and cursor
+     text, caret	typed text and cursor (the numeric keypads' big digits are
+			blue with the built-in theme)
      title		placeholder shown while the text is empty
    The others are kept for source compatibility and ignored. */
 typedef struct {
@@ -270,6 +282,13 @@ typedef struct {
 void OSK_DefaultConfig(osk_config *cfg);
 const osk_theme *OSK_DefaultTheme(void);
 
+/* Since 2.5. Fill cfg for a number keypad: keypad is OSK_LAYOUT_NUMERIC,
+   OSK_LAYOUT_NUMERIC_DOT or OSK_LAYOUT_NUMERIC_SEPARATOR (anything else
+   selects OSK_LAYOUT_NUMERIC), OSK_NUMERIC_DEFAULT_CHARS characters,
+   640x480, no dictionary (none is linked). Set title, initial and the
+   rest as needed, then OSK_Create() or OSK_Prompt(). */
+void OSK_NumericConfig(osk_config *cfg, osk_layout keypad);
+
 osk_keyboard *OSK_Create(const osk_config *cfg);
 void OSK_Destroy(osk_keyboard *osk);
 
@@ -315,6 +334,13 @@ void OSK_Resume(osk_keyboard *osk);
    Returns OSK_STATUS_DONE or OSK_STATUS_CANCELLED. */
 osk_status OSK_Prompt(const osk_config *cfg, GXRModeObj *rmode, void *xfb,
 		      char *out, size_t out_size);
+
+/* Since 2.5. Just the number keypad: OSK_Prompt() with OSK_NumericConfig(cfg,
+   keypad), title as the placeholder (may be NULL) and at most max_chars
+   characters (0: OSK_NUMERIC_DEFAULT_CHARS), never more than fit in out.
+   E.g. OSK_PromptNumber(OSK_LAYOUT_NUMERIC, "PIN", 4, rmode, xfb, pin, sizeof(pin)). */
+osk_status OSK_PromptNumber(osk_layout keypad, const char *title, unsigned max_chars,
+			    GXRModeObj *rmode, void *xfb, char *out, size_t out_size);
 
 /* Optional sound effects: the system keyboard's own sound archive (about 176 KB
    packed), played the way the keyboard does, and linked only if one of these
