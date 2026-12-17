@@ -5,7 +5,7 @@
 
 int main(void)
 {
-	run_tests();
-	printf("%s %d/%d\n", failed ? "FAIL" : "PASS", passed, passed + failed);
-	return failed != 0;
+    run_tests();
+    printf("%s %d/%d\n", failed ? "FAIL" : "PASS", passed, passed + failed);
+    return failed != 0;
 }

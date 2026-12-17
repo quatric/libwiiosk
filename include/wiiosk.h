@@ -28,13 +28,13 @@ typedef struct _gx_rmodeobj GXRModeObj;
 extern "C" {
 #endif
 
-#define WIIOSK_VERSION_MAJOR	2
-#define WIIOSK_VERSION_MINOR	4
-#define WIIOSK_VERSION_PATCH	0
-#define WIIOSK_VERSION_STRING	"2.4.0"
+#define WIIOSK_VERSION_MAJOR  2
+#define WIIOSK_VERSION_MINOR  4
+#define WIIOSK_VERSION_PATCH  0
+#define WIIOSK_VERSION_STRING "2.4.0"
 
 /* Hard upper bound for the number of characters (code points) in the buffer. */
-#define OSK_MAX_CHARS		2048
+#define OSK_MAX_CHARS         2048
 
 typedef struct osk_keyboard osk_keyboard;
 
@@ -43,52 +43,52 @@ typedef struct osk_keyboard osk_keyboard;
    letter layout and the system keyboard's cellphone keypad (multi-tap, in
    the layout's language) unless OSK_FLAG_LOCK_LAYOUT is set. */
 typedef enum {
-	OSK_LAYOUT_QWERTY = 0,	/* US English */
-	OSK_LAYOUT_QWERTZ,	/* German */
-	OSK_LAYOUT_AZERTY,	/* French */
-	OSK_LAYOUT_NUMPAD,	/* since 2.3: the cellphone keypad in 123 mode; with
-				   OSK_FLAG_LOCK_LAYOUT a keypad of digits, '-', '.', ',' */
-	OSK_LAYOUT_QWERTY_UK,	/* since 2.1: UK English */
-	OSK_LAYOUT_QWERTY_IT,	/* Italian */
-	OSK_LAYOUT_QWERTY_ES,	/* Spanish */
-	OSK_LAYOUT_QWERTY_NL,	/* Dutch */
-	/* since 2.4: the system keyboard's numeric keypads (Manager::configNumeric,
-	   ...WithDot, ...WithSeparator). The cellphone keypad's 1-9 and 0 with
-	   its '*' and '#' keys hidden, locked like OSK_FLAG_LOCK_LAYOUT, without
-	   Enter, symbols or prediction; since 2.5 under the system keyboard's
-	   one-line text box of big digits (fs_VK_textBox_b). They take digits
-	   (and the dot keypad '.') only. OSK_NumericConfig() and
-	   OSK_PromptNumber() set them up. */
-	OSK_LAYOUT_NUMERIC,		/* 0-9 */
-	OSK_LAYOUT_NUMERIC_DOT,		/* 0-9 and '.' on the '#' key */
-	OSK_LAYOUT_NUMERIC_SEPARATOR	/* 0-9; the text box is divided in four by three bars
-					   (before 2.5 this took '.' and ',' as well) */
+    OSK_LAYOUT_QWERTY = 0, /* US English */
+    OSK_LAYOUT_QWERTZ,     /* German */
+    OSK_LAYOUT_AZERTY,     /* French */
+    OSK_LAYOUT_NUMPAD,     /* since 2.3: the cellphone keypad in 123 mode; with
+                      OSK_FLAG_LOCK_LAYOUT a keypad of digits, '-', '.', ',' */
+    OSK_LAYOUT_QWERTY_UK,  /* since 2.1: UK English */
+    OSK_LAYOUT_QWERTY_IT,  /* Italian */
+    OSK_LAYOUT_QWERTY_ES,  /* Spanish */
+    OSK_LAYOUT_QWERTY_NL,  /* Dutch */
+    /* since 2.4: the system keyboard's numeric keypads (Manager::configNumeric,
+       ...WithDot, ...WithSeparator). The cellphone keypad's 1-9 and 0 with
+       its '*' and '#' keys hidden, locked like OSK_FLAG_LOCK_LAYOUT, without
+       Enter, symbols or prediction; since 2.5 under the system keyboard's
+       one-line text box of big digits (fs_VK_textBox_b). They take digits
+       (and the dot keypad '.') only. OSK_NumericConfig() and
+       OSK_PromptNumber() set them up. */
+    OSK_LAYOUT_NUMERIC,          /* 0-9 */
+    OSK_LAYOUT_NUMERIC_DOT,      /* 0-9 and '.' on the '#' key */
+    OSK_LAYOUT_NUMERIC_SEPARATOR /* 0-9; the text box is divided in four by three bars
+                    (before 2.5 this took '.' and ',' as well) */
 } osk_layout;
 
 /* Manager::configNumericBigTextWithDot is configNumericWithDot under another name. */
-#define OSK_LAYOUT_NUMERIC_BIGTEXT_DOT	OSK_LAYOUT_NUMERIC_DOT
+#define OSK_LAYOUT_NUMERIC_BIGTEXT_DOT OSK_LAYOUT_NUMERIC_DOT
 
 /* OSK_NumericConfig()'s max_chars: four groups of four, one between each
    pair of OSK_LAYOUT_NUMERIC_SEPARATOR's bars. */
-#define OSK_NUMERIC_DEFAULT_CHARS	16
+#define OSK_NUMERIC_DEFAULT_CHARS      16
 
 enum {
-	OSK_FLAG_PASSWORD	= 1 << 0,	/* show '*' instead of the text */
-	OSK_FLAG_WIDESCREEN	= 1 << 1,	/* 16:9 output, compensate horizontal stretch. On the
-						   Wii this is switched on by itself when the console is
-						   set to widescreen (unless OSK_FLAG_FORCE_4_3) */
-	OSK_FLAG_NO_CANCEL	= 1 << 2,	/* hide Quit, ignore cancel buttons */
-	OSK_FLAG_REQUIRE_TEXT	= 1 << 3,	/* OK is rejected while the text is empty */
-	OSK_FLAG_NO_HINTS	= 1 << 4,	/* no effect since 2.0 (there is no help line) */
-	OSK_FLAG_NO_POINTER	= 1 << 5,	/* do not draw the Wii Remote pointer */
-	OSK_FLAG_GX_READY	= 1 << 6,	/* OSK_Prompt(): GX was already initialised by the app */
-	OSK_FLAG_MULTILINE	= 1 << 7,	/* Enter inserts a line break instead of confirming */
-	OSK_FLAG_NO_ENTER	= 1 << 8,	/* hide the Enter key */
-	OSK_FLAG_LOCK_LAYOUT	= 1 << 9,	/* hide the QWERTY / cellphone tabs */
-	OSK_FLAG_PREDICT_OFF	= 1 << 10,	/* start with word prediction switched off */
-	OSK_FLAG_FORCE_4_3	= 1 << 11,	/* Wii: do not follow the console's widescreen setting */
-	OSK_FLAG_NO_DICTIONARY	= 1 << 12	/* no word prediction, even when the config names no
-						   dictionary (the default is the console's dictionaries) */
+    OSK_FLAG_PASSWORD = 1 << 0,      /* show '*' instead of the text */
+    OSK_FLAG_WIDESCREEN = 1 << 1,    /* 16:9 output, compensate horizontal stretch. On the
+                            Wii this is switched on by itself when the console is
+                            set to widescreen (unless OSK_FLAG_FORCE_4_3) */
+    OSK_FLAG_NO_CANCEL = 1 << 2,     /* hide Quit, ignore cancel buttons */
+    OSK_FLAG_REQUIRE_TEXT = 1 << 3,  /* OK is rejected while the text is empty */
+    OSK_FLAG_NO_HINTS = 1 << 4,      /* no effect since 2.0 (there is no help line) */
+    OSK_FLAG_NO_POINTER = 1 << 5,    /* do not draw the Wii Remote pointer */
+    OSK_FLAG_GX_READY = 1 << 6,      /* OSK_Prompt(): GX was already initialised by the app */
+    OSK_FLAG_MULTILINE = 1 << 7,     /* Enter inserts a line break instead of confirming */
+    OSK_FLAG_NO_ENTER = 1 << 8,      /* hide the Enter key */
+    OSK_FLAG_LOCK_LAYOUT = 1 << 9,   /* hide the QWERTY / cellphone tabs */
+    OSK_FLAG_PREDICT_OFF = 1 << 10,  /* start with word prediction switched off */
+    OSK_FLAG_FORCE_4_3 = 1 << 11,    /* Wii: do not follow the console's widescreen setting */
+    OSK_FLAG_NO_DICTIONARY = 1 << 12 /* no word prediction, even when the config names no
+                        dictionary (the default is the console's dictionaries) */
 };
 
 /* Word list for predictive text: an eZiText static dictionary (.zsd) and
@@ -99,78 +99,78 @@ enum {
    time a keyboard uses them (80-115 KB each, kept until
    OSK_FreeDictionaries()). */
 typedef struct {
-	const char *name;		/* UTF-8, shown on the prediction key */
-	const void *zsd;
-	size_t zsd_size;
-	const void *znd;		/* may be NULL */
-	size_t znd_size;
-	const void *packed;		/* built-in only: zsd + znd, compressed */
-	size_t packed_size;
+    const char *name; /* UTF-8, shown on the prediction key */
+    const void *zsd;
+    size_t zsd_size;
+    const void *znd; /* may be NULL */
+    size_t znd_size;
+    const void *packed; /* built-in only: zsd + znd, compressed */
+    size_t packed_size;
 } osk_dictionary;
 
-extern const osk_dictionary osk_dict_en_us;	/* English (US) */
-extern const osk_dictionary osk_dict_en_gb;	/* English (UK) */
-extern const osk_dictionary osk_dict_de;	/* German */
-extern const osk_dictionary osk_dict_fr;	/* French */
-extern const osk_dictionary osk_dict_fr_ca;	/* French (Canada) */
-extern const osk_dictionary osk_dict_es;	/* Spanish */
-extern const osk_dictionary osk_dict_es_la;	/* Spanish (Latin America) */
-extern const osk_dictionary osk_dict_it;	/* Italian */
-extern const osk_dictionary osk_dict_nl;	/* Dutch */
+extern const osk_dictionary osk_dict_en_us; /* English (US) */
+extern const osk_dictionary osk_dict_en_gb; /* English (UK) */
+extern const osk_dictionary osk_dict_de;    /* German */
+extern const osk_dictionary osk_dict_fr;    /* French */
+extern const osk_dictionary osk_dict_fr_ca; /* French (Canada) */
+extern const osk_dictionary osk_dict_es;    /* Spanish */
+extern const osk_dictionary osk_dict_es_la; /* Spanish (Latin America) */
+extern const osk_dictionary osk_dict_it;    /* Italian */
+extern const osk_dictionary osk_dict_nl;    /* Dutch */
 
 /* Dictionary languages. */
 typedef enum {
-	OSK_LANG_NONE = 0,	/* no dictionary (e.g. Japanese, Chinese, Korean) */
-	OSK_LANG_EN_US,
-	OSK_LANG_EN_GB,
-	OSK_LANG_DE,
-	OSK_LANG_FR,
-	OSK_LANG_FR_CA,
-	OSK_LANG_ES,
-	OSK_LANG_ES_LA,
-	OSK_LANG_IT,
-	OSK_LANG_NL
+    OSK_LANG_NONE = 0, /* no dictionary (e.g. Japanese, Chinese, Korean) */
+    OSK_LANG_EN_US,
+    OSK_LANG_EN_GB,
+    OSK_LANG_DE,
+    OSK_LANG_FR,
+    OSK_LANG_FR_CA,
+    OSK_LANG_ES,
+    OSK_LANG_ES_LA,
+    OSK_LANG_IT,
+    OSK_LANG_NL
 } osk_language;
 
 typedef enum {
-	OSK_STATUS_EDITING = 0,
-	OSK_STATUS_DONE,	/* OK pressed, text accepted */
-	OSK_STATUS_CANCELLED
+    OSK_STATUS_EDITING = 0,
+    OSK_STATUS_DONE, /* OK pressed, text accepted */
+    OSK_STATUS_CANCELLED
 } osk_status;
 
 /* Delivered through osk_config.on_event, e.g. to play sounds or rumble. */
 typedef enum {
-	OSK_EVENT_FOCUS = 0,	/* the highlighted key changed */
-	OSK_EVENT_PRESS,	/* a key was activated */
-	OSK_EVENT_REJECT,	/* input refused (full buffer, filter, empty OK) */
-	OSK_EVENT_DONE,
-	OSK_EVENT_CANCEL
+    OSK_EVENT_FOCUS = 0, /* the highlighted key changed */
+    OSK_EVENT_PRESS,     /* a key was activated */
+    OSK_EVENT_REJECT,    /* input refused (full buffer, filter, empty OK) */
+    OSK_EVENT_DONE,
+    OSK_EVENT_CANCEL
 } osk_event;
 
 /* Sound effects of the Wii keyboard, delivered through osk_config.on_sound
    or played by OSK_InitSound(). */
 typedef enum {
-	OSK_SOUND_FOCUS = 0,	/* the highlighted key changed */
-	OSK_SOUND_INPUT,	/* a character was typed */
-	OSK_SOUND_DELETE,	/* Backspace / Delete */
-	OSK_SOUND_ERROR,	/* input refused */
-	OSK_SOUND_CARET,	/* caret moved by a button */
-	OSK_SOUND_CARET_FIX,	/* caret placed with the pointer */
-	OSK_SOUND_CANDIDATE,	/* a suggested word was chosen */
-	OSK_SOUND_SCROLL,	/* candidate bar or text box scrolled */
-	OSK_SOUND_SHIFT_ON,	/* the keypad switched to capitals (automatically, at the start of a sentence) */
-	OSK_SOUND_SHIFT_OFF,	/* ... and back to small letters */
-	OSK_SOUND_MORE,		/* More page or symbol window opened */
-	OSK_SOUND_BACK,		/* back from them, symbol page turned */
-	OSK_SOUND_PREDICT_ON,
-	OSK_SOUND_PREDICT_OFF,
-	OSK_SOUND_LETTERS,	/* letters tab */
-	OSK_SOUND_NUMPAD,	/* cellphone keypad tab */
-	OSK_SOUND_OPEN,		/* keyboard created */
-	OSK_SOUND_OK,		/* text accepted */
-	OSK_SOUND_CANCEL,
-	OSK_SOUND_KEYTOP,	/* since 2.5: Shift, Caps or More changed the key tops, keypad input mode changed */
-	OSK_SOUND_COUNT
+    OSK_SOUND_FOCUS = 0, /* the highlighted key changed */
+    OSK_SOUND_INPUT,     /* a character was typed */
+    OSK_SOUND_DELETE,    /* Backspace / Delete */
+    OSK_SOUND_ERROR,     /* input refused */
+    OSK_SOUND_CARET,     /* caret moved by a button */
+    OSK_SOUND_CARET_FIX, /* caret placed with the pointer */
+    OSK_SOUND_CANDIDATE, /* a suggested word was chosen */
+    OSK_SOUND_SCROLL,    /* candidate bar or text box scrolled */
+    OSK_SOUND_SHIFT_ON,  /* the keypad switched to capitals (automatically, at the start of a sentence) */
+    OSK_SOUND_SHIFT_OFF, /* ... and back to small letters */
+    OSK_SOUND_MORE,      /* More page or symbol window opened */
+    OSK_SOUND_BACK,      /* back from them, symbol page turned */
+    OSK_SOUND_PREDICT_ON,
+    OSK_SOUND_PREDICT_OFF,
+    OSK_SOUND_LETTERS, /* letters tab */
+    OSK_SOUND_NUMPAD,  /* cellphone keypad tab */
+    OSK_SOUND_OPEN,    /* keyboard created */
+    OSK_SOUND_OK,      /* text accepted */
+    OSK_SOUND_CANCEL,
+    OSK_SOUND_KEYTOP, /* since 2.5: Shift, Caps or More changed the key tops, keypad input mode changed */
+    OSK_SOUND_COUNT
 } osk_sound;
 
 /* RGBA8 colors, 0xRRGGBBAA. The keyboard is drawn with the look of the
@@ -182,97 +182,97 @@ typedef enum {
      key_text_disabled	labels of keys the filter refuses
      textbox_border	text box frame
      text, caret	typed text and cursor (the numeric keypads' big digits are
-			blue with the built-in theme)
+            blue with the built-in theme)
      title		placeholder shown while the text is empty
    The others are kept for source compatibility and ignored. */
 typedef struct {
-	u32 overlay;		/* full-screen dim drawn behind the keyboard */
-	u32 panel;
-	u32 key_top, key_bottom;
-	u32 special_top, special_bottom;
-	u32 focus_top, focus_bottom;
-	u32 active;		/* latched Shift / Caps / Alt */
-	u32 key_text;
-	u32 key_text_disabled;
-	u32 textbox;
-	u32 textbox_border;
-	u32 text;
-	u32 caret;
-	u32 title;
-	u32 hint;
+    u32 overlay; /* full-screen dim drawn behind the keyboard */
+    u32 panel;
+    u32 key_top, key_bottom;
+    u32 special_top, special_bottom;
+    u32 focus_top, focus_bottom;
+    u32 active; /* latched Shift / Caps / Alt */
+    u32 key_text;
+    u32 key_text_disabled;
+    u32 textbox;
+    u32 textbox_border;
+    u32 text;
+    u32 caret;
+    u32 title;
+    u32 hint;
 } osk_theme;
 
 typedef struct {
-	const char *title;		/* UTF-8 placeholder shown while the text box is empty, may be NULL */
-	const char *initial;		/* UTF-8 initial text, may be NULL */
-	unsigned max_chars;		/* 1..OSK_MAX_CHARS, 0 means OSK_MAX_CHARS */
-	osk_layout layout;
-	unsigned flags;			/* OSK_FLAG_* */
-	unsigned screen_width;		/* render target, usually rmode->fbWidth (0 = 640) */
-	unsigned screen_height;		/* usually rmode->efbHeight (0 = 480) */
-	const osk_theme *theme;		/* NULL selects the built-in theme */
+    const char *title;   /* UTF-8 placeholder shown while the text box is empty, may be NULL */
+    const char *initial; /* UTF-8 initial text, may be NULL */
+    unsigned max_chars;  /* 1..OSK_MAX_CHARS, 0 means OSK_MAX_CHARS */
+    osk_layout layout;
+    unsigned flags;         /* OSK_FLAG_* */
+    unsigned screen_width;  /* render target, usually rmode->fbWidth (0 = 640) */
+    unsigned screen_height; /* usually rmode->efbHeight (0 = 480) */
+    const osk_theme *theme; /* NULL selects the built-in theme */
 
-	/* Optional: return false to refuse a code point. Keys whose character is
-	   refused are drawn disabled. */
-	bool (*filter)(uint32_t codepoint, void *user);
-	void (*on_event)(osk_keyboard *osk, osk_event event, void *user);
-	void *user;
+    /* Optional: return false to refuse a code point. Keys whose character is
+       refused are drawn disabled. */
+    bool (*filter)(uint32_t codepoint, void *user);
+    void (*on_event)(osk_keyboard *osk, osk_event event, void *user);
+    void *user;
 
-	/* Since 2.1. Word prediction: shows a prediction key on the letter
-	   pages and, while it is on, a bar of suggested words above the keys.
-	   NULL disables prediction. Never used with OSK_FLAG_PASSWORD. */
-	const osk_dictionary *dictionary;
+    /* Since 2.1. Word prediction: shows a prediction key on the letter
+       pages and, while it is on, a bar of suggested words above the keys.
+       NULL disables prediction. Never used with OSK_FLAG_PASSWORD. */
+    const osk_dictionary *dictionary;
 
-	/* Since 2.1. Called for every sound effect. When NULL, the sound is
-	   played through ASND if OSK_InitSound() succeeded. */
-	void (*on_sound)(osk_keyboard *osk, osk_sound sound, void *user);
+    /* Since 2.1. Called for every sound effect. When NULL, the sound is
+       played through ASND if OSK_InitSound() succeeded. */
+    void (*on_sound)(osk_keyboard *osk, osk_sound sound, void *user);
 
-	/* Since 2.4. The dictionaries the user may choose between, like the
-	   system keyboard's language selection window. With two or more, the
-	   prediction key opens a window of language buttons instead of just
-	   switching prediction: a button picks that dictionary and turns
-	   prediction on, the button of the current one turns it off again,
-	   B / Quit or a click outside close the window. `dictionary` is the
-	   one to start with (the first of the list if NULL). The array and
-	   the dictionaries must outlive the keyboard. */
-	const osk_dictionary *const *dictionaries;
-	unsigned dictionary_count;
+    /* Since 2.4. The dictionaries the user may choose between, like the
+       system keyboard's language selection window. With two or more, the
+       prediction key opens a window of language buttons instead of just
+       switching prediction: a button picks that dictionary and turns
+       prediction on, the button of the current one turns it off again,
+       B / Quit or a click outside close the window. `dictionary` is the
+       one to start with (the first of the list if NULL). The array and
+       the dictionaries must outlive the keyboard. */
+    const osk_dictionary *const *dictionaries;
+    unsigned dictionary_count;
 } osk_config;
 
 /* Abstract buttons understood by OSK_Update(). */
 enum {
-	OSK_BTN_SELECT		= 1 << 0,	/* press focused key */
-	OSK_BTN_BACKSPACE	= 1 << 1,
-	OSK_BTN_DELETE		= 1 << 2,
-	OSK_BTN_UP		= 1 << 3,	/* move key focus */
-	OSK_BTN_DOWN		= 1 << 4,
-	OSK_BTN_LEFT		= 1 << 5,
-	OSK_BTN_RIGHT		= 1 << 6,
-	OSK_BTN_CARET_LEFT	= 1 << 7,	/* move text cursor */
-	OSK_BTN_CARET_RIGHT	= 1 << 8,
-	OSK_BTN_CARET_HOME	= 1 << 9,
-	OSK_BTN_CARET_END	= 1 << 10,
-	OSK_BTN_SHIFT		= 1 << 11,	/* Shift on the letters, next letter mode on the keypad (B) */
-	OSK_BTN_ALT		= 1 << 12,	/* toggle the "More" page / symbol window */
-	OSK_BTN_SPACE		= 1 << 13,
-	OSK_BTN_CONFIRM		= 1 << 14,
-	OSK_BTN_CANCEL		= 1 << 15,
-	/* Since 2.3: the B button. With a cellphone keypad key in focus it
-	   steps back through the key's characters and BACKSPACE is ignored;
-	   OSK_ReadInput() sends it together with SHIFT. */
-	OSK_BTN_REVERSE		= 1 << 16
+    OSK_BTN_SELECT = 1 << 0, /* press focused key */
+    OSK_BTN_BACKSPACE = 1 << 1,
+    OSK_BTN_DELETE = 1 << 2,
+    OSK_BTN_UP = 1 << 3, /* move key focus */
+    OSK_BTN_DOWN = 1 << 4,
+    OSK_BTN_LEFT = 1 << 5,
+    OSK_BTN_RIGHT = 1 << 6,
+    OSK_BTN_CARET_LEFT = 1 << 7, /* move text cursor */
+    OSK_BTN_CARET_RIGHT = 1 << 8,
+    OSK_BTN_CARET_HOME = 1 << 9,
+    OSK_BTN_CARET_END = 1 << 10,
+    OSK_BTN_SHIFT = 1 << 11, /* Shift on the letters, next letter mode on the keypad (B) */
+    OSK_BTN_ALT = 1 << 12,   /* toggle the "More" page / symbol window */
+    OSK_BTN_SPACE = 1 << 13,
+    OSK_BTN_CONFIRM = 1 << 14,
+    OSK_BTN_CANCEL = 1 << 15,
+    /* Since 2.3: the B button. With a cellphone keypad key in focus it
+       steps back through the key's characters and BACKSPACE is ignored;
+       OSK_ReadInput() sends it together with SHIFT. */
+    OSK_BTN_REVERSE = 1 << 16
 };
 
-#define OSK_INPUT_MAX_TEXT	32
+#define OSK_INPUT_MAX_TEXT 32
 
 /* One frame of input. Fill it with OSK_ReadInput() or build it yourself. */
 typedef struct {
-	u32 down;			/* OSK_BTN_* newly pressed this frame */
-	u32 held;			/* OSK_BTN_* currently held (enables auto-repeat) */
-	bool pointer_valid;
-	float pointer_x, pointer_y;	/* in screen_width x screen_height pixels */
-	uint32_t text[OSK_INPUT_MAX_TEXT];	/* typed code points (USB keyboard) */
-	unsigned text_count;
+    u32 down; /* OSK_BTN_* newly pressed this frame */
+    u32 held; /* OSK_BTN_* currently held (enables auto-repeat) */
+    bool pointer_valid;
+    float pointer_x, pointer_y;        /* in screen_width x screen_height pixels */
+    uint32_t text[OSK_INPUT_MAX_TEXT]; /* typed code points (USB keyboard) */
+    unsigned text_count;
 } osk_input;
 
 /* Fill cfg with defaults: QWERTY, 640x480, 64 chars, built-in theme, word
@@ -332,15 +332,14 @@ void OSK_Resume(osk_keyboard *osk);
    restores the framebuffer contents. WPAD_Init()/PAD_Init() must have been
    called. GX is initialised on first use unless OSK_FLAG_GX_READY is set.
    Returns OSK_STATUS_DONE or OSK_STATUS_CANCELLED. */
-osk_status OSK_Prompt(const osk_config *cfg, GXRModeObj *rmode, void *xfb,
-		      char *out, size_t out_size);
+osk_status OSK_Prompt(const osk_config *cfg, GXRModeObj *rmode, void *xfb, char *out, size_t out_size);
 
 /* Since 2.5. Just the number keypad: OSK_Prompt() with OSK_NumericConfig(cfg,
    keypad), title as the placeholder (may be NULL) and at most max_chars
    characters (0: OSK_NUMERIC_DEFAULT_CHARS), never more than fit in out.
    E.g. OSK_PromptNumber(OSK_LAYOUT_NUMERIC, "PIN", 4, rmode, xfb, pin, sizeof(pin)). */
-osk_status OSK_PromptNumber(osk_layout keypad, const char *title, unsigned max_chars,
-			    GXRModeObj *rmode, void *xfb, char *out, size_t out_size);
+osk_status OSK_PromptNumber(osk_layout keypad, const char *title, unsigned max_chars, GXRModeObj *rmode, void *xfb,
+                            char *out, size_t out_size);
 
 /* Optional sound effects: the system keyboard's own sound archive (about 176 KB
    packed), played the way the keyboard does, and linked only if one of these
@@ -350,17 +349,17 @@ osk_status OSK_PromptNumber(osk_layout keypad, const char *title, unsigned max_c
    ASND (link -lasnd); pass true to have it call ASND_Init() as well. */
 bool OSK_InitSound(bool init_asnd);
 void OSK_ShutdownSound(void);
-void OSK_SetSoundVolume(u8 volume);		/* 0..255, default 255 */
+void OSK_SetSoundVolume(u8 volume); /* 0..255, default 255 */
 
 /* For apps with their own mixer: native (big-endian) s16 mono samples at 48 kHz, 32 byte
    aligned and padded with silence. Vary the
    pitch randomly by up to +-jitter_cents for each play to sound like
    the system keyboard. The data stays valid until exit. */
 typedef struct {
-	const s16 *pcm;
-	unsigned samples;
-	unsigned rate;			/* Hz */
-	unsigned jitter_cents;
+    const s16 *pcm;
+    unsigned samples;
+    unsigned rate; /* Hz */
+    unsigned jitter_cents;
 } osk_sound_data;
 bool OSK_GetSound(osk_sound sound, osk_sound_data *out);
 
@@ -378,13 +377,13 @@ const osk_dictionary *const *OSK_SystemDictionaries(unsigned *count);
    Using either of these links all nine dictionaries (about 630 KB);
    to keep a few, switch on OSK_SystemLanguage() yourself. */
 const osk_dictionary *OSK_LanguageDictionary(osk_language lang);
-const osk_dictionary *OSK_SystemDictionary(void);	/* of OSK_SystemLanguage() */
+const osk_dictionary *OSK_SystemDictionary(void); /* of OSK_SystemLanguage() */
 
 /* The system keyboard's letter layout for a language: US QWERTY for
    en_us (and OSK_LANG_NONE), the UK, Italian, Spanish and Dutch QWERTY
    layouts, German QWERTZ, French AZERTY (also for fr_ca). No data. */
 osk_layout OSK_LanguageLayout(osk_language lang);
-osk_layout OSK_SystemLayout(void);			/* of OSK_SystemLanguage() */
+osk_layout OSK_SystemLayout(void); /* of OSK_SystemLanguage() */
 
 /* Set cfg->layout (unless it is a numpad or numeric layout) and cfg->dictionary
    from the console language, like the system keyboard. Links all nine
@@ -394,9 +393,8 @@ void OSK_UseSystemLanguage(osk_config *cfg);
 /* Fill d from .zsd / .znd files loaded by the app (e.g. from SD); the
    buffers must stay valid while a keyboard uses them. znd may be NULL.
    Returns false if the .zsd is not usable. */
-bool OSK_DictionaryFromMemory(osk_dictionary *d, const char *name,
-			      const void *zsd, size_t zsd_size,
-			      const void *znd, size_t znd_size);
+bool OSK_DictionaryFromMemory(osk_dictionary *d, const char *name, const void *zsd, size_t zsd_size, const void *znd,
+                              size_t znd_size);
 
 /* Release the unpacked built-in dictionaries. Destroy every keyboard
    that uses one first. */
