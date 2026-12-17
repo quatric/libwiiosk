@@ -5,13 +5,13 @@ On the Wii U libwiiuosk.a draws through SDL2 instead of GX. Hand it
 the renderer once, then use OSK_Create / OSK_Update / OSK_Draw as on
 the Wii:
 
-	OSK_SDL_SetRenderer(renderer);
-	osk_keyboard *osk = OSK_Create(&cfg);
-	...
-	OSK_Update(osk, &in);
-	draw_my_scene();
-	OSK_Draw(osk);		// covers the whole screen
-	SDL_RenderPresent(renderer);
+    OSK_SDL_SetRenderer(renderer);
+    osk_keyboard *osk = OSK_Create(&cfg);
+    ...
+    OSK_Update(osk, &in);
+    draw_my_scene();
+    OSK_Draw(osk);		// covers the whole screen
+    SDL_RenderPresent(renderer);
 
 The keyboard covers the renderer's logical size if one is set,
 otherwise its output. On a 16:9 picture set OSK_FLAG_WIDESCREEN;
