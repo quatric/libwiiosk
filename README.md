@@ -304,7 +304,7 @@ loop; build it with `make -C example/input_wii LIBINPUT_WII=/path/to/libinput-wi
 | Erase         | − (or the on-screen key) | − | Y        | Backspace / Delete |
 | Keypad: previous letter | B (on a keypad key) | B | B |               |
 | Move caret    | 1 / 2      | L / R   | L / R         | ← → Home End  |
-| Shift / keypad mode | B    | B       | B             | (keyboard's own) |
+| Shift (hold) / keypad mode | B | B   | B             | (keyboard's own) |
 | More / symbols |         | Y       | Z             |               |
 | Space         |            | X       | X             | Space         |
 | OK            | +          | +       | Start         | Enter (line break with `OSK_FLAG_MULTILINE`) |

@@ -321,19 +321,11 @@ typedef struct {
 } look_anim;
 
 static const look_anim look_anims[] = {
-    [LOOK_CHAR] = {1.5f, 1.3f, 3},
-    [LOOK_SPECIAL] = {1.3f, 1.15f, 3},
-    [LOOK_SPACE] = {1.3f, 1.15f, 3},
-    [LOOK_MORE] = {1.15f, 1.05f, 3},
-    [LOOK_PILL] = {1.1229f, 1.0453f, 3},
-    [LOOK_TAB] = {1.1f, 1.0f, 3},
-    [LOOK_PAD] = {1.4f, 1.3f, 7},
-    [LOOK_PAD_BLUE] = {1.4f, 1.3f, 7},
-    [LOOK_MODE] = {1.0f, 1.0f, 3},
-    [LOOK_SCROLL] = {1.15f, 1.05f, 3},
-    [LOOK_CANDIDATE] = {1.0f, 1.0f, 3},
-    [LOOK_SYMBOL] = {1.1f, 1.07f, 3},
-    [LOOK_SYMBOL_BUTTON] = {1.08f, 1.05f, 3},
+    [LOOK_CHAR] = {1.5f, 1.3f, 3},   [LOOK_SPECIAL] = {1.3f, 1.15f, 3},        [LOOK_SPACE] = {1.3f, 1.15f, 3},
+    [LOOK_MORE] = {1.15f, 1.05f, 3}, [LOOK_PILL] = {1.1229f, 1.0453f, 3},      [LOOK_TAB] = {1.1f, 1.0f, 3},
+    [LOOK_PAD] = {1.4f, 1.3f, 7},    [LOOK_PAD_BLUE] = {1.4f, 1.3f, 7},        [LOOK_MODE] = {1.0f, 1.0f, 3},
+    [LOOK_SCROLL] = {1.4f, 1.2f, 3}, [LOOK_CANDIDATE] = {1.25f, 0.9f, 3},      [LOOK_SYMBOL] = {1.1f, 1.07f, 3},
+    [LOOK_LANG] = {1.07f, 1.04f, 3}, [LOOK_SYMBOL_BUTTON] = {1.08f, 1.05f, 3},
 };
 
 /* scale dips to push_scale 3 frames after the press and is back after 7 */
@@ -429,6 +421,7 @@ static void draw_key(osk_keyboard *osk, const osk_key *k)
         pic_c(OSK_TEX_TOOL, k->cx + dx, k->cy, k->w, k->h, with_alpha(black, 0), white);
         break;
     case LOOK_SYMBOL:
+    case LOOK_LANG:
         black = mix(grey(140), grey(32), f);
         white.b = clamp8(255 - 159 * p);
         pic_c(OSK_TEX_TOOL, k->cx, k->cy, k->w, k->h, with_alpha(black, 0), white);

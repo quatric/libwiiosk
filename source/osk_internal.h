@@ -80,6 +80,7 @@ typedef enum {
     LOOK_SCROLL,       /* candidate bar arrows */
     LOOK_CANDIDATE,    /* a suggested word */
     LOOK_SYMBOL,       /* symbol window key */
+    LOOK_LANG,         /* language window button */
     LOOK_SYMBOL_BUTTON /* symbol window prev / next / close */
 } key_look;
 
@@ -162,6 +163,7 @@ struct osk_keyboard {
     osk_key keys[OSK_MAX_KEYS];
     int focus; /* index into keys, -1 = none */
     bool shift, caps, alt;
+    bool shift_held; /* Shift by a held button: stays until it is let go */
 
     osk_status status;
 

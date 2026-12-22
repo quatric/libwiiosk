@@ -148,13 +148,15 @@ static void sound_tests(void)
     step(osk, OSK_BTN_BACKSPACE, 0);
     check(heard((char[]){S(ERROR), 0}), "sound backspace refused");
     step(osk, OSK_BTN_SHIFT, 0);
+    step(osk, 0, 0); /* let go */
     step(osk, OSK_BTN_SHIFT, 0);
+    step(osk, 0, 0);
     step(osk, OSK_BTN_ALT, 0);
     step(osk, OSK_BTN_ALT, 0);
     want[0] = S(KEYTOP);
     want[1] = S(KEYTOP);
     want[2] = S(MORE);
-    want[3] = S(BACK);
+    want[3] = S(CANDIDATE);
     want[4] = 0;
     check(heard(want), "sound shift, more");
     step(osk, OSK_BTN_RIGHT, 0);
@@ -774,8 +776,26 @@ void run_tests(void)
     click(osk, 153, 260); /* 'A' */
     click(osk, 67, 190);  /* '1' */
     click(osk, 93, 295);  /* Shift */
-    click(osk, 153, 260); /* Shift+Caps: 'a' */
-    check(!strcmp(OSK_GetText(osk), "A1a"), "caps");
+    click(osk, 153, 260); /* Shift released Caps: 'A' */
+    click(osk, 153, 260); /* Shift was for one character: 'a' */
+    check(!strcmp(OSK_GetText(osk), "A1Aa"), "caps");
+
+    /* a held Shift button lasts until it is let go */
+    OSK_SetText(osk, "");
+    step(osk, OSK_BTN_SHIFT, OSK_BTN_SHIFT);
+    for (i = 0; i < 2; i++) {
+        osk_input in;
+        memset(&in, 0, sizeof(in));
+        in.pointer_valid = true;
+        in.pointer_x = 153;
+        in.pointer_y = 260;
+        in.down = OSK_BTN_SELECT;
+        in.held = OSK_BTN_SHIFT;
+        OSK_Update(osk, &in);
+    }
+    step(osk, 0, 0);
+    click(osk, 153, 260);
+    check(!strcmp(OSK_GetText(osk), "AAa"), "held shift");
 
     /* --- confirm --- */
     check(step(osk, OSK_BTN_CONFIRM, 0) == OSK_STATUS_DONE, "confirm");

@@ -156,7 +156,7 @@ typedef enum {
     OSK_SOUND_ERROR,     /* input refused */
     OSK_SOUND_CARET,     /* caret moved by a button */
     OSK_SOUND_CARET_FIX, /* caret placed with the pointer */
-    OSK_SOUND_CANDIDATE, /* a suggested word was chosen */
+    OSK_SOUND_CANDIDATE, /* a suggested word chosen, a line break, symbols closed */
     OSK_SOUND_SCROLL,    /* candidate bar or text box scrolled */
     OSK_SOUND_SHIFT_ON,  /* the keypad switched to capitals (automatically, at the start of a sentence) */
     OSK_SOUND_SHIFT_OFF, /* ... and back to small letters */

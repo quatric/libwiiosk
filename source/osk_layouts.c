@@ -707,7 +707,7 @@ static void build_langs(osk_keyboard *osk)
         unsigned row = i / 3, cols = n - row * 3 < 3 ? n - row * 3 : 3;
         float x = 320 + (i % 3 - (cols - 1) / 2.0f) * 179;
         float y = rows == 1 ? 303.5f : rows == 2 ? 216 + row * 97.0f : 190 + row * 73.0f;
-        osk_key *k = add_key(osk, KEY_LANG, LOOK_SYMBOL, x, y, 160, bh, 160, bh);
+        osk_key *k = add_key(osk, KEY_LANG, LOOK_LANG, x, y, 160, bh, 160, bh);
 
         if (k) k->arg = i;
     }

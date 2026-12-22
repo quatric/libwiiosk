@@ -189,7 +189,7 @@ static bool insert_char(osk_keyboard *osk, uint32_t cp)
         return false;
     }
     put_char(osk, cp);
-    sound(osk, OSK_SOUND_INPUT);
+    sound(osk, cp == '\n' ? OSK_SOUND_CANDIDATE : OSK_SOUND_INPUT);
     phone_case(osk, true);
     return true;
 }
@@ -505,7 +505,8 @@ static void open_window(osk_keyboard *osk, bool open, bool lang)
     osk->symbol_page = 0;
     osk->symbol_anim = 0;
     osk->symbol_slide = OSK_SYMBOL_SLIDE_FRAMES;
-    sound(osk, open ? OSK_SOUND_MORE : OSK_SOUND_BACK);
+    /* closing the symbol window sounds like a decision, the language window like going back */
+    sound(osk, open ? OSK_SOUND_MORE : osk->langsel ? OSK_SOUND_BACK : OSK_SOUND_CANDIDATE);
     osk_build_keys(osk);
     if (open && lang)
         osk->focus = find_kind_arg(osk, KEY_LANG, osk->dict_index);
@@ -633,7 +634,7 @@ static void switch_page(osk_keyboard *osk, bool phone)
     phone_commit(osk);
     sound(osk, phone ? OSK_SOUND_NUMPAD : OSK_SOUND_LETTERS);
     osk->phone = phone;
-    osk->shift = osk->caps = osk->alt = false;
+    osk->shift = osk->caps = osk->alt = osk->shift_held = false;
     phone_case(osk, false);
     osk_build_keys(osk);
     i = find_kind(osk, tab);
@@ -818,7 +819,7 @@ static void press_key(osk_keyboard *osk, int idx, bool repeat)
         open_symbols(osk, false);
         break;
     case KEY_CHAR:
-        if (insert_char(osk, osk_key_char(osk, k))) osk->shift = false;
+        if (insert_char(osk, osk_key_char(osk, k)) && !osk->shift_held) osk->shift = false;
         break;
     case KEY_SPACE:
         insert_char(osk, ' ');
@@ -829,10 +830,13 @@ static void press_key(osk_keyboard *osk, int idx, bool repeat)
     case KEY_ENTER:
         enter(osk);
         break;
+    /* as on the system keyboard, latching one of the two releases the other */
     case KEY_SHIFT:
+        osk->caps = false;
         toggle_shift(osk, &osk->shift);
         break;
     case KEY_CAPS:
+        osk->shift = false;
         toggle_shift(osk, &osk->caps);
         break;
     case KEY_ALT:
@@ -1194,10 +1198,12 @@ osk_status OSK_Update(osk_keyboard *osk, const osk_input *in)
     if ((fire & OSK_BTN_CARET_RIGHT) && osk->caret < osk->len) move_caret(osk, osk->caret + 1);
     if (fire & OSK_BTN_CARET_HOME) move_caret(osk, 0);
     if (fire & OSK_BTN_CARET_END) move_caret(osk, osk->len);
+    if (osk->shift_held && !((in->down | in->held) & OSK_BTN_SHIFT)) osk->shift_held = osk->shift = false;
     if ((fire & OSK_BTN_SHIFT) && !osk->symbols) {
-        if (!osk->phone)
-            toggle_shift(osk, &osk->shift);
-        else if (!osk->numeric)
+        if (!osk->phone) {
+            osk->shift_held = true;
+            if (!osk->shift) toggle_shift(osk, &osk->shift);
+        } else if (!osk->numeric)
             next_letter_mode(osk);
     }
     if ((fire & OSK_BTN_ALT) && !osk->numeric) {
