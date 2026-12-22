@@ -777,6 +777,18 @@ void run_tests(void)
         point(osk, sx, 260, OSK_BTN_SELECT);
     }
     check(!strcmp(OSK_GetText(osk), "a"), "pointer 16:9");
+    {
+        /* Quit keeps its 172 wide hit box about its spread center, x = 60 */
+        float sy = 425, k = 640 / (640 * 4.0f / 3.0f), ox = (640 * 4.0f / 3.0f - 640) / 2;
+        point(osk, (160 + ox) * k, sy, 0);
+        check(point(osk, (160 + ox) * k, sy, OSK_BTN_SELECT) != OSK_STATUS_CANCELLED, "no wide quit 16:9");
+        point(osk, (140 + ox) * k, sy, 0);
+        check(point(osk, (140 + ox) * k, sy, OSK_BTN_SELECT) == OSK_STATUS_CANCELLED, "quit 16:9");
+    }
+    OSK_Destroy(osk);
+
+    cfg.flags = OSK_FLAG_WIDESCREEN;
+    osk = OSK_Create(&cfg);
     check(step(osk, OSK_BTN_CANCEL, 0) == OSK_STATUS_CANCELLED, "cancel");
     OSK_Destroy(osk);
 

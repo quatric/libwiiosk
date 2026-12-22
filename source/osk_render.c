@@ -411,8 +411,8 @@ static void draw_key(osk_keyboard *osk, const osk_key *k)
     case LOOK_TAB:
         white = latched ? rgb(52, 190, 237) : mix(grey(160), c_white, f);
         pic_c(OSK_TEX_TOOL, k->cx, k->cy, k->w, k->h, with_alpha(grey(40), 0), white);
-        pic_c(k->kind == KEY_TAB_LETTERS ? OSK_TEX_ICON_QWERTY : OSK_TEX_ICON_NUMPAD, k->cx, k->cy, k->w - 4, 32,
-              with_alpha(grey(80), 0), c_white);
+        pic_c(k->kind == KEY_TAB_LETTERS ? OSK_TEX_ICON_QWERTY : OSK_TEX_ICON_NUMPAD, k->cx, k->cy,
+              (k->kind == KEY_TAB_LETTERS ? 56 : 54), 32, with_alpha(grey(80), 0), c_white);
         break;
     case LOOK_PAD:
     case LOOK_PAD_BLUE:

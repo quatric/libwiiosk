@@ -254,10 +254,12 @@ static osk_key *add_key(osk_keyboard *osk, key_kind kind, key_look look, float c
     k->kind = kind;
     k->look = look;
     if (osk->spread) {
-        /* 16:9: positions spread and the keys themselves stretch, as the system keyboard's do */
+        /* 16:9: positions spread and the keys themselves stretch, as the system keyboard's do.
+           Like the panes its layouts mark "location adjust", Quit and OK keep their width,
+           and so do the toolbar's hit boxes. */
         cx = osk_wx(osk, cx);
-        w *= osk->wx;
-        hw *= osk->wx;
+        if (look != LOOK_PILL) w *= osk->wx;
+        if (look != LOOK_PILL && look != LOOK_TAB) hw *= osk->wx;
     }
     k->cx = cx;
     k->cy = cy;
