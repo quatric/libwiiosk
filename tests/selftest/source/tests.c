@@ -739,9 +739,23 @@ void run_tests(void)
     /* --- auto repeat: 1 press + repeats after the delay --- */
     OSK_SetText(osk, "abcdefgh");
     step(osk, OSK_BTN_BACKSPACE, 0);
-    for (i = 0; i < 24 + 4 * 2; i++)
+    for (i = 0; i < 30 + 9 * 2; i++)
         step(osk, 0, OSK_BTN_BACKSPACE);
     check(OSK_GetLength(osk) == 4, "backspace repeat");
+
+    /* A held on the space bar: the press, then every 9th frame from the 30th */
+    OSK_SetText(osk, "");
+    click(osk, 341, 330);
+    for (i = 0; i < 45; i++) {
+        osk_input in;
+        memset(&in, 0, sizeof(in));
+        in.pointer_valid = true;
+        in.pointer_x = 341;
+        in.pointer_y = 330;
+        in.held = OSK_BTN_SELECT;
+        OSK_Update(osk, &in);
+    }
+    check(OSK_GetLength(osk) == 3, "space repeat");
 
     /* --- pointer: the 'a' key is centered at design (153, 260) --- */
     OSK_SetText(osk, "");

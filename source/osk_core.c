@@ -791,7 +791,7 @@ static void press_key(osk_keyboard *osk, int idx, bool repeat)
 {
     osk_key *k = &osk->keys[idx];
 
-    if (repeat && k->kind != KEY_BACK) return;
+    if (repeat && k->kind != KEY_BACK && k->kind != KEY_SPACE) return;
 
     k->push = 0;
     emit(osk, OSK_EVENT_PRESS);
@@ -1147,8 +1147,12 @@ osk_status OSK_Update(osk_keyboard *osk, const osk_input *in)
             fire |= bit;
         } else if (in->held & bit) {
             if (osk->repeat[i] < 0xFFFF) osk->repeat[i]++;
+            /* a held key counts from the press (every 9th frame from the 30th
+               on), the other buttons from the end of the delay */
+            unsigned since = bit == OSK_BTN_SELECT ? 0 : OSK_REPEAT_DELAY;
+
             if ((REPEATABLE & bit) && osk->repeat[i] >= OSK_REPEAT_DELAY &&
-                (osk->repeat[i] - OSK_REPEAT_DELAY) % OSK_REPEAT_RATE == 0) {
+                (osk->repeat[i] - since) % OSK_REPEAT_RATE == 0) {
                 fire |= bit;
                 repeated |= bit;
             }

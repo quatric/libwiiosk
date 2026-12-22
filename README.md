@@ -14,7 +14,7 @@ the Wii U (wut), drawn through SDL2.
 - The system keyboard's cellphone keypad: multi-tap letters in the layout's language, Abc / abc /
   ABC / 123 mode tags, sentence capitals, and a symbol window with ten pages of punctuation,
   arrows, Greek and other symbols
-- A "More" page on every letter layout with accented Latin-1 letters, `€` and extra symbols
+- A `More` / `€éα` key on every letter layout that opens the symbol window, as on the system keyboard
 - Predictive text in nine languages from the Wii keyboard's eZiText dictionaries, with a
   candidate bar like the system keyboard's; only the languages you reference are linked
 - The system keyboard's sound effects (19 sounds, played off its sound archive, 176 KB), played through ASND or handed to your

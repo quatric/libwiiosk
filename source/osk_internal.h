@@ -13,8 +13,8 @@ osk_internal.h -- private declarations shared by the wiiosk sources
 
 #define OSK_MAX_KEYS            96
 
-#define OSK_REPEAT_DELAY        24 /* frames before auto-repeat starts */
-#define OSK_REPEAT_RATE         4  /* frames between repeats */
+#define OSK_REPEAT_DELAY        30 /* frames before auto-repeat starts */
+#define OSK_REPEAT_RATE         9  /* frames between repeats */
 
 #define OSK_TAP_FRAMES          90 /* a multi-tap letter is confirmed this long after the last tap */
 

@@ -836,8 +836,7 @@ static const char *lis(const osk_keyboard *osk, unsigned id)
          "Zur\xC3\xBC"
          "ck",
          "Chiudi", "Cerrar", "Stoppen"},
-        {"Language Selection", "Language Selection", "Choix de la langue", "Sprachauswahl", "Selezione lingua",
-         "Selecci\xC3\xB3n de idioma", "Taalkeuze"},
+        {"Dictionary", "Language", "Langue", "Sprachauswahl", "Lingua", "Elegir idioma", "Taalkeuze"},
     };
     unsigned lang;
 
@@ -869,6 +868,18 @@ static const char *lis(const osk_keyboard *osk, unsigned id)
 
 const char *osk_lang_title(const osk_keyboard *osk)
 {
+    unsigned i;
+
+    /* the American window names itself after the dictionaries in French and Spanish */
+    for (i = 0; i < osk->cfg.dictionary_count; i++) {
+        const char *code = osk_dict_short_name(osk->cfg.dictionaries[i]->name);
+
+        if (!strcmp(code, "Eng") || !strcmp(code, "Fra") || !strcmp(code, "Esp")) {
+            if (osk->letters == OSK_LAYOUT_AZERTY) return "Dictionnaire";
+            if (osk->letters == OSK_LAYOUT_QWERTY_ES) return "Diccionario";
+            break;
+        }
+    }
     return lis(osk, LIS_LANGUAGE);
 }
 
