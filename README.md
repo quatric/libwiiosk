@@ -494,3 +494,7 @@ with `tools/mkfont.py FOT-RodinNTLGPro-DB.otf /System/Library/Fonts/Helvetica.tt
 
 - Email: quatricsoftware@gmail.com
 - Discord: https://discord.gg/GDsUqK498S
+
+---
+
+More open-source projects from [quatric software](https://quatricsoftware.com/).
